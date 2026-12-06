@@ -110,7 +110,7 @@ npm install
 npm run dev
 ```
 
-Visit [`http://localhost:4321`](http://localhost:4321) in your browser. The Astro landing page and full `/editor` studio will be live with instant hot-module replacement (HMR).
+Visit [`http://localhost:4321`](http://localhost:4321) in your browser. The Astro landing page and full `/editor/` studio will be live with instant hot-module replacement (HMR).
 
 ---
 
