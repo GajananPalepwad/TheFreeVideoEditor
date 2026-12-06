@@ -5,7 +5,7 @@ const ARTIFACT_DIR = path.join('test-results', 'screenshots');
 
 test.describe('Effects & Graphic Templates Drag and Drop with Animations', () => {
 	test.beforeEach(async ({ page }) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		const manager = page.locator('.project-manager-dialog');
 		try {
 			await manager.waitFor({ state: 'visible', timeout: 3000 });

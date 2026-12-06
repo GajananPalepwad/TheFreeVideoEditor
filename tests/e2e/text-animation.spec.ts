@@ -9,7 +9,7 @@ const WIDTH = 900;
 const HEIGHT = 300;
 
 async function warmUp(page: Page): Promise<void> {
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page.evaluate(async () => {
 		const path = (name: string) => `/src/editor/${name}`;
 		await import(/* @vite-ignore */ path('core/index.ts'));
@@ -19,7 +19,7 @@ async function warmUp(page: Page): Promise<void> {
 		await import(/* @vite-ignore */ path('services/render/text/fontLoader.ts'));
 	});
 	await page.waitForLoadState('load');
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page.waitForLoadState('load');
 }
 

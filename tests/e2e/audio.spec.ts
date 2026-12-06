@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Gate N: Audio Architecture & Mixer E2E Tests', () => {
 	test.beforeEach(async ({ page }) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		// Clear local storage and ensure fresh editor
 		await page.evaluate(() => {
 			localStorage.clear();
@@ -10,7 +10,7 @@ test.describe('Gate N: Audio Architecture & Mixer E2E Tests', () => {
 	});
 
 	test('1. Toggle Audio Mixer via Alt+M shortcut and Edit Menu', async ({ page }) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		// Create project
 		await page
 			.getByRole('dialog', { name: 'Your Projects' })
@@ -44,7 +44,7 @@ test.describe('Gate N: Audio Architecture & Mixer E2E Tests', () => {
 	test('2. Channel strip fader, pan, mute, and solo controls update store and UI', async ({
 		page
 	}) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		await page
 			.getByRole('dialog', { name: 'Your Projects' })
 			.getByRole('button', { name: 'New project' })
@@ -91,7 +91,7 @@ test.describe('Gate N: Audio Architecture & Mixer E2E Tests', () => {
 	});
 
 	test('3. EQ and Dynamics popups open and update track EQ/compressor', async ({ page }) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		await page
 			.getByRole('dialog', { name: 'Your Projects' })
 			.getByRole('button', { name: 'New project' })
@@ -142,7 +142,7 @@ test.describe('Gate N: Audio Architecture & Mixer E2E Tests', () => {
 	});
 
 	test('4. Inspector renders Audio section with Volume (dB), Pan, and Fades', async ({ page }) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		await page
 			.getByRole('dialog', { name: 'Your Projects' })
 			.getByRole('button', { name: 'New project' })
@@ -198,7 +198,7 @@ test.describe('Gate N: Audio Architecture & Mixer E2E Tests', () => {
 	});
 
 	test('5. Submix bus can be added and deleted in the mixer', async ({ page }) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		await page
 			.getByRole('dialog', { name: 'Your Projects' })
 			.getByRole('button', { name: 'New project' })

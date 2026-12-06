@@ -24,7 +24,7 @@ const TEMPLATE_IDS = [
 const SAMPLE_FRACTIONS = [0.3, 0.5, 0.75];
 
 async function openProject(page: Page): Promise<void> {
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	// Importing these modules for the first time can make Vite re-optimise and reload the page, so
 	// load them before a project exists.
 	await page.evaluate(async () => {
@@ -32,7 +32,7 @@ async function openProject(page: Page): Promise<void> {
 		await import(/* @vite-ignore */ path('services/render/templatePreview.ts'));
 	});
 	await page.waitForLoadState('load');
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	const manager = page.locator('.project-manager-dialog');
 	await manager.waitFor({ state: 'visible', timeout: 5000 });
 	await manager.getByRole('button', { name: 'New project' }).click();

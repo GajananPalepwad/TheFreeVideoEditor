@@ -4,7 +4,7 @@ test.describe('Pre-available Built-in LUTs', () => {
 	test('displays and applies built-in LUT presets in Color panel and Effects inspector', async ({
 		page
 	}) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		const manager = page.locator('.project-manager-dialog');
 		await manager.waitFor({ state: 'visible', timeout: 5000 });
 		await manager.getByRole('button', { name: 'New project' }).click();
@@ -117,7 +117,7 @@ test.describe('Pre-available Built-in LUTs', () => {
 		const pageErrors: string[] = [];
 		page.on('pageerror', (err) => pageErrors.push(err.message));
 
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		const manager = page.locator('.project-manager-dialog');
 		await manager.waitFor({ state: 'visible', timeout: 5000 });
 		await manager.getByRole('button', { name: 'New project' }).click();

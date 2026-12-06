@@ -5,7 +5,7 @@ test.describe('Mobile Responsiveness & Desktop Non-Regression', () => {
 		page
 	}) => {
 		await page.setViewportSize({ width: 390, height: 844 });
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		// Ensure fresh workspace state for test start
 		await page.evaluate(() => {
@@ -103,7 +103,7 @@ test.describe('Mobile Responsiveness & Desktop Non-Regression', () => {
 		page
 	}) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		// Create a project
 		const manager = page.getByRole('dialog', { name: 'Your Projects' });
@@ -153,7 +153,7 @@ test.describe('Mobile Responsiveness & Desktop Non-Regression', () => {
 
 	test('mobile touch hold-to-drag moves clip without opening context menu', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 });
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		await page.evaluate(() => {
 			window.localStorage.removeItem('tfve:workspace-state');
@@ -251,7 +251,7 @@ test.describe('Mobile Responsiveness & Desktop Non-Regression', () => {
 
 	test('mobile media import succeeds without hanging at 0%', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 });
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		// Create a project
 		const manager = page.getByRole('dialog', { name: 'Your Projects' });

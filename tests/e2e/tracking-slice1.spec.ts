@@ -12,7 +12,7 @@ test('tracking slice 1: add point tracker on track-target.mp4, move search/featu
 	});
 	page.on('pageerror', (error) => browserProblems.push(`pageerror: ${error.message}`));
 
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page
 		.getByRole('dialog', { name: 'Your Projects' })
 		.getByRole('button', { name: 'New project' })

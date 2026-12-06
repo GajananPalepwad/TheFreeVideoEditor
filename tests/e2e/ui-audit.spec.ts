@@ -28,7 +28,7 @@ test('captures dark and light editor layouts across desktop, tablet, and mobile 
 		}
 	});
 
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	const manager = page.getByRole('dialog', { name: 'Your Projects' });
 	await expect(manager).toBeVisible();
 	await page.screenshot({

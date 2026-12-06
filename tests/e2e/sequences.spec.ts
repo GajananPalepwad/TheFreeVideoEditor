@@ -5,7 +5,7 @@ test.describe('Gate R: Nested Sequences E2E', () => {
 		page
 	}) => {
 		// Boot editor
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		// Open New Project from Your Projects dialog
 		await page
@@ -91,7 +91,7 @@ test.describe('Gate R: Nested Sequences E2E', () => {
 	test('multi-clip timeline right click preserves selection, allows linking, and nests all selected clips', async ({
 		page
 	}) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		// Open New Project
 		await page
@@ -179,7 +179,7 @@ test.describe('Gate R: Nested Sequences E2E', () => {
 	test('keyboard shortcuts navigate and operate sequences (Alt+Shift+N, Alt+ArrowDown, Alt+ArrowUp)', async ({
 		page
 	}) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		// Open New Project
 		await page
@@ -230,7 +230,7 @@ test.describe('Gate R: Nested Sequences E2E', () => {
 	test('Sequence Settings dialog modifies resolution/fps and applies to state', async ({
 		page
 	}) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		await page
 			.getByRole('dialog', { name: 'Your Projects' })
@@ -290,7 +290,7 @@ test.describe('Gate R: Nested Sequences E2E', () => {
 	test('Make Unique and Expand operations work, and Expand is disabled when speed != 1', async ({
 		page
 	}) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		await page
 			.getByRole('dialog', { name: 'Your Projects' })
@@ -371,7 +371,7 @@ test.describe('Gate R: Nested Sequences E2E', () => {
 	});
 
 	test('undo and redo restores activeSequenceId with polite announcement', async ({ page }) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		await page
 			.getByRole('dialog', { name: 'Your Projects' })
@@ -414,7 +414,7 @@ test.describe('Gate R: Nested Sequences E2E', () => {
 	});
 
 	test('prevents cycle when nesting sequence into itself', async ({ page }) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		await page
 			.getByRole('dialog', { name: 'Your Projects' })
@@ -450,7 +450,7 @@ test.describe('Gate R: Nested Sequences E2E', () => {
 	test('editing inside nested sequence updates host Program monitor live and handles transparency', async ({
 		page
 	}) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		await page
 			.getByRole('dialog', { name: 'Your Projects' })
@@ -576,7 +576,7 @@ test.describe('Gate R: Nested Sequences E2E', () => {
 			Object.defineProperty(window, 'showOpenFilePicker', { configurable: true, value: undefined });
 		});
 
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		await page
 			.getByRole('dialog', { name: 'Your Projects' })
@@ -648,7 +648,7 @@ test.describe('Gate R: Nested Sequences E2E', () => {
 			Object.defineProperty(window, 'showOpenFilePicker', { configurable: true, value: undefined });
 		});
 
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		await page
 			.getByRole('dialog', { name: 'Your Projects' })
@@ -706,7 +706,7 @@ test.describe('Gate R: Nested Sequences E2E', () => {
 			Object.defineProperty(window, 'showOpenFilePicker', { configurable: true, value: undefined });
 		});
 
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		await page
 			.getByRole('dialog', { name: 'Your Projects' })

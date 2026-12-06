@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('Step 0: pixel probe validates layerAffine against Canvas2D and WebGL2 centroids', async ({
 	page
 }) => {
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page.waitForLoadState('domcontentloaded');
 
 	const results = await page.evaluate(async () => {

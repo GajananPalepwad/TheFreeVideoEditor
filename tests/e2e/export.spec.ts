@@ -22,7 +22,7 @@ test('exports a timeline video and an OTIO project file', async ({ page }) => {
 		Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, value: undefined });
 		Object.defineProperty(window, 'showOpenFilePicker', { configurable: true, value: undefined });
 	});
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	const manager = page.getByRole('dialog', { name: 'Your Projects' });
 	await manager.getByRole('button', { name: 'New project' }).click();
 	const createDialog = page.getByRole('dialog', { name: 'Create a Project' });
@@ -263,7 +263,7 @@ test('hiding the top video track reveals the lower exported layer', async ({ pag
 		Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, value: undefined });
 		Object.defineProperty(window, 'showOpenFilePicker', { configurable: true, value: undefined });
 	});
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page
 		.getByRole('dialog', { name: 'Your Projects' })
 		.getByRole('button', { name: 'New project' })
@@ -366,7 +366,7 @@ test('worker WebCodecs export mixes, mutes, and omits audio tracks correctly', a
 		Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, value: undefined });
 		Object.defineProperty(window, 'showOpenFilePicker', { configurable: true, value: undefined });
 	});
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	const manager = page.getByRole('dialog', { name: 'Your Projects' });
 	await manager.getByRole('button', { name: 'New project' }).click();
 	const createDialog = page.getByRole('dialog', { name: 'Create a Project' });
@@ -459,7 +459,7 @@ test('compatibility export is explicitly selected and recorded as its own path',
 		Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, value: undefined });
 		Object.defineProperty(window, 'showOpenFilePicker', { configurable: true, value: undefined });
 	});
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page
 		.getByRole('dialog', { name: 'Your Projects' })
 		.getByRole('button', { name: 'New project' })

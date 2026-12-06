@@ -4,7 +4,7 @@ test.describe('Text Rendering & Export Verification', () => {
 	test('renders visible text pixels on preview canvas in both WebGL2 and Canvas2D', async ({
 		page
 	}) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		const manager = page.locator('.project-manager-dialog');
 		try {
 			await manager.waitFor({ state: 'visible', timeout: 5000 });
@@ -88,7 +88,7 @@ test.describe('Text Rendering & Export Verification', () => {
 			Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, value: undefined });
 			Object.defineProperty(window, 'showOpenFilePicker', { configurable: true, value: undefined });
 		});
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		const manager = page.locator('.project-manager-dialog');
 		try {
 			await manager.waitFor({ state: 'visible', timeout: 5000 });

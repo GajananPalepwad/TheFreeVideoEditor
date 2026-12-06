@@ -4,7 +4,7 @@ test.describe('Import Dialog & Media Downloader', () => {
 	test('opens import modal with uniform button sizes, YouTube, and Instagram downloader flows', async ({
 		page
 	}) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		// Open or create a project
 		const manager = page.getByRole('dialog', { name: 'Your Projects' });
@@ -145,7 +145,7 @@ test.describe('Import Dialog & Media Downloader', () => {
 		page
 	}) => {
 		test.setTimeout(60_000);
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		// Open or create a project
 		const manager = page.getByRole('dialog', { name: 'Your Projects' });
@@ -213,7 +213,7 @@ test.describe('Import Dialog & Media Downloader', () => {
 		page
 	}) => {
 		test.setTimeout(60_000);
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		// Open or create a project
 		const manager = page.getByRole('dialog', { name: 'Your Projects' });
@@ -280,7 +280,7 @@ test.describe('Import Dialog & Media Downloader', () => {
 
 	test('downloads Instagram Reel video and imports into project timeline', async ({ page }) => {
 		test.setTimeout(60_000);
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		// Open or create a project
 		const manager = page.getByRole('dialog', { name: 'Your Projects' });

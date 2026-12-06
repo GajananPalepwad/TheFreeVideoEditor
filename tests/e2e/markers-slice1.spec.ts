@@ -12,7 +12,7 @@ test('markers slice 1: add via M key stopped/playback, edit dialog, Premiere swa
 	});
 	page.on('pageerror', (error) => browserProblems.push(`pageerror: ${error.message}`));
 
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page
 		.getByRole('dialog', { name: 'Your Projects' })
 		.getByRole('button', { name: 'New project' })

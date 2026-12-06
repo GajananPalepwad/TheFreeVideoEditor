@@ -44,7 +44,7 @@ test.describe('Professional Codecs Matrix (Tier 1 & Tier 3)', () => {
 	test('Tier 3 GPU: Shader Color Matrix Oracle executed on real WebGL2 GPU (BT.709 & BT.2020, 8-bit & 10-bit)', async ({
 		page
 	}) => {
-		await page.goto('/editor', { waitUntil: 'networkidle' });
+		await page.goto('/editor/', { waitUntil: 'networkidle' });
 
 		const result = await page.evaluate(async () => {
 			const { ColorConversionPass } =
@@ -169,7 +169,7 @@ test.describe('Professional Codecs Matrix (Tier 1 & Tier 3)', () => {
 	});
 
 	test('Tier 3 GPU: Dither Determinism and WebGL context re-creation parity', async ({ page }) => {
-		await page.goto('/editor', { waitUntil: 'networkidle' });
+		await page.goto('/editor/', { waitUntil: 'networkidle' });
 
 		const parity = await page.evaluate(async () => {
 			const { ColorConversionPass } =
@@ -231,7 +231,7 @@ test.describe('Professional Codecs Matrix (Tier 1 & Tier 3)', () => {
 		page
 	}) => {
 		test.setTimeout(120_000);
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		const manager = page.getByRole('dialog', { name: 'Your Projects' });
 		await manager.getByRole('button', { name: 'New project' }).click();
@@ -378,7 +378,7 @@ test.describe('Professional Codecs Matrix (Tier 1 & Tier 3)', () => {
 	test('Tier 3 GPU: Byte-equality check confirming default 8-bit blit output with dithering OFF is bit-for-bit unchanged', async ({
 		page
 	}) => {
-		await page.goto('/editor', { waitUntil: 'networkidle' });
+		await page.goto('/editor/', { waitUntil: 'networkidle' });
 
 		const diff = await page.evaluate(async () => {
 			const { ShaderPassManager } =
@@ -435,7 +435,7 @@ test.describe('Professional Codecs Matrix (Tier 1 & Tier 3)', () => {
 	test('Tier 3 GPU: Alpha Ramp Oracle (straight vs premultiplied handling on GPU)', async ({
 		page
 	}) => {
-		await page.goto('/editor', { waitUntil: 'networkidle' });
+		await page.goto('/editor/', { waitUntil: 'networkidle' });
 
 		const ramp = await page.evaluate(async () => {
 			const { ColorConversionPass } =
@@ -512,7 +512,7 @@ test.describe('Professional Codecs Matrix (Tier 1 & Tier 3)', () => {
 		const outPath = 'test-results/matrix-h264-high.mp4';
 		if (existsSync(outPath)) unlinkSync(outPath);
 
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		const manager = page.getByRole('dialog', { name: 'Your Projects' });
 		await manager.getByRole('button', { name: 'New project' }).click();
 		const createDialog = page.getByRole('dialog', { name: 'Create a Project' });
@@ -592,7 +592,7 @@ test.describe('Professional Codecs Matrix (Tier 1 & Tier 3)', () => {
 		const outPath = 'test-results/matrix-h264-pcm24.mov';
 		if (existsSync(outPath)) unlinkSync(outPath);
 
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		const manager = page.getByRole('dialog', { name: 'Your Projects' });
 		await manager.getByRole('button', { name: 'New project' }).click();
 		const createDialog = page.getByRole('dialog', { name: 'Create a Project' });
@@ -665,7 +665,7 @@ test.describe('Professional Codecs Matrix (Tier 1 & Tier 3)', () => {
 		const outPath = 'test-results/matrix-vp9-alpha.webm';
 		if (existsSync(outPath)) unlinkSync(outPath);
 
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		const manager = page.getByRole('dialog', { name: 'Your Projects' });
 		await manager.getByRole('button', { name: 'New project' }).click();
 		const createDialog = page.getByRole('dialog', { name: 'Create a Project' });
@@ -752,7 +752,7 @@ test.describe('Professional Codecs Matrix (Tier 1 & Tier 3)', () => {
 		const wavOut = 'test-results/matrix-audio-pcm32f.wav';
 		if (existsSync(wavOut)) unlinkSync(wavOut);
 
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		const manager = page.getByRole('dialog', { name: 'Your Projects' });
 		await manager.getByRole('button', { name: 'New project' }).click();
 		const createDialog = page.getByRole('dialog', { name: 'Create a Project' });
@@ -814,7 +814,7 @@ test.describe('Professional Codecs Matrix (Tier 1 & Tier 3)', () => {
 		const outPath = 'test-results/matrix-hevc-main.mp4';
 		if (existsSync(outPath)) unlinkSync(outPath);
 
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		const manager = page.getByRole('dialog', { name: 'Your Projects' });
 		await manager.getByRole('button', { name: 'New project' }).click();
 		const createDialog = page.getByRole('dialog', { name: 'Create a Project' });
@@ -902,7 +902,7 @@ test.describe('Professional Codecs Matrix (Tier 1 & Tier 3)', () => {
 		const outPath = 'test-results/matrix-av1-main.webm';
 		if (existsSync(outPath)) unlinkSync(outPath);
 
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		const manager = page.getByRole('dialog', { name: 'Your Projects' });
 		await manager.getByRole('button', { name: 'New project' }).click();
 		const createDialog = page.getByRole('dialog', { name: 'Create a Project' });
@@ -977,7 +977,7 @@ test.describe('Professional Codecs Matrix (Tier 1 & Tier 3)', () => {
 	test('7. Audio Matrix: Opus in WebM/MP4, and Honest Reporting of FLAC and H.264 Profile Limits', async ({
 		page
 	}) => {
-		await page.goto('/editor', { waitUntil: 'networkidle' });
+		await page.goto('/editor/', { waitUntil: 'networkidle' });
 
 		const report = await page.evaluate(async () => {
 			const checkAudio = async (codec: string) => {
@@ -1045,7 +1045,7 @@ test.describe('Professional Codecs Matrix (Tier 1 & Tier 3)', () => {
 	test('8. Export Dialog Presets Validation across all resolutions and qualities', async ({
 		page
 	}) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		const presetsValidation = await page.evaluate(async () => {
 			const { settingsForPreset, dimensionsForPreset, bitrateFor } =

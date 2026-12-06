@@ -5,7 +5,7 @@ test.describe('Gate J — Functional Pipeline Verification', () => {
 		page
 	}) => {
 		page.on('console', (msg) => console.log('PAGE:', msg.text()));
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		const results = await page.evaluate(async () => {
 			const renderPath = '/src/editor/services/render/index.ts';
@@ -376,7 +376,7 @@ test.describe('Gate J — Functional Pipeline Verification', () => {
 	test('verifies Film Grain determinism, universal mix parameter, and Vignette falloff', async ({
 		page
 	}) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		const results = await page.evaluate(async () => {
 			const renderPath = '/src/editor/services/render/index.ts';
@@ -545,7 +545,7 @@ test.describe('Gate J — Functional Pipeline Verification', () => {
 	test('orientation parity: filters, rotation, and color correction never flip footage/images vertically or horizontally', async ({
 		page
 	}) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		const results = await page.evaluate(async () => {
 			const render = await new Function('return import("/src/editor/services/render/index.ts")')();
@@ -761,7 +761,7 @@ test.describe('Gate J — Functional Pipeline Verification', () => {
 	});
 
 	test('renders 3D LUT (.cube) effect with real pixel color grading on GPU', async ({ page }) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		const results = await page.evaluate(async () => {
 			const renderPath = '/src/editor/services/render/index.ts';
@@ -856,7 +856,7 @@ LUT_3D_SIZE 2
 	test('renders new video effects (RGB Split, Directional Blur, Zoom Blur, Scanlines, Neon Edges, Duotone, Wave Distort, Sepia) with valid WebGL shaders and real pixel changes', async ({
 		page
 	}) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		const results = await page.evaluate(async () => {
 			const renderPath = '/src/editor/services/render/index.ts';

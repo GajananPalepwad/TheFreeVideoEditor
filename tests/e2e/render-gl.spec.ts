@@ -20,7 +20,7 @@ test.describe('WebGL2 renderer lifecycle', () => {
 		page.on('console', (message) => {
 			if (message.type() === 'error' || message.type() === 'warning') errors.push(message.text());
 		});
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		const report = await page.evaluate(async (): Promise<GlReport> => {
 			const path = '/src/editor/services/render/index.ts';
 			const render = (await import(

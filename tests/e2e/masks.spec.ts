@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 async function createProject(page: Page, name: string): Promise<void> {
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page
 		.getByRole('dialog', { name: 'Your Projects' })
 		.getByRole('button', { name: 'New project' })

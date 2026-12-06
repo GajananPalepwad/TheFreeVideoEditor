@@ -15,7 +15,7 @@ type E2EStore = {
 };
 
 test('copies and pastes clips on timeline using shortcuts and context menu', async ({ page }) => {
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page.getByRole('button', { name: 'New project' }).click();
 	await page
 		.getByRole('dialog', { name: 'Create a Project' })
@@ -69,7 +69,7 @@ test('copies and pastes clips on timeline using shortcuts and context menu', asy
 });
 
 test('opens paste attributes dialog and applies attributes to target clip', async ({ page }) => {
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page.getByRole('button', { name: 'New project' }).click();
 	await page
 		.getByRole('dialog', { name: 'Create a Project' })

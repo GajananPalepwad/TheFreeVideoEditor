@@ -15,7 +15,7 @@ test.skip('codecs export: verifies WAV with uncompressed linear PCM and AVFounda
 		Object.defineProperty(window, 'showOpenFilePicker', { configurable: true, value: undefined });
 	});
 
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	const manager = page.getByRole('dialog', { name: 'Your Projects' });
 	await manager.getByRole('button', { name: 'New project' }).click();
 	const createDialog = page.getByRole('dialog', { name: 'Create a Project' });
@@ -98,7 +98,7 @@ test('codecs export: verifies WebM VP9 export with alpha transparency and decoda
 		Object.defineProperty(window, 'showOpenFilePicker', { configurable: true, value: undefined });
 	});
 
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	const manager = page.getByRole('dialog', { name: 'Your Projects' });
 	await manager.getByRole('button', { name: 'New project' }).click();
 	const createDialog = page.getByRole('dialog', { name: 'Create a Project' });

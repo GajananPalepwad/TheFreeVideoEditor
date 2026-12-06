@@ -12,7 +12,7 @@ test('tracking slice 2: live follow binding, 200% speed mapping, bake to keyfram
 	});
 	page.on('pageerror', (error) => browserProblems.push(`pageerror: ${error.message}`));
 
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page
 		.getByRole('dialog', { name: 'Your Projects' })
 		.getByRole('button', { name: 'New project' })
