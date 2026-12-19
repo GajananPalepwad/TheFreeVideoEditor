@@ -23,6 +23,80 @@ function sanitizeFilename(name) {
 	return safe.slice(0, 60) || 'youtube_video';
 }
 
+/**
+ * @typedef {object} YtdlpInfoOptions
+ * @property {boolean} dumpSingleJson
+ * @property {boolean} noWarnings
+ * @property {string} ffmpegLocation
+ * @property {boolean} [preferFreeFormats]
+ */
+
+/**
+ * @typedef {object} YtdlpDownloadOptions
+ * @property {string} output
+ * @property {string} ffmpegLocation
+ * @property {boolean} noWarnings
+ * @property {string} [format]
+ * @property {boolean} [extractAudio]
+ * @property {string} [audioFormat]
+ * @property {string} [mergeOutputFormat]
+ */
+
+/**
+ * Options for the yt-dlp call that reads a video's metadata (title, available heights).
+ * Kept in one place so the info route and the title lookup cannot drift apart.
+ * @param {string} ffmpegLocation
+ * @param {{ preferFreeFormats?: boolean }} [flags]
+ * @returns {YtdlpInfoOptions}
+ */
+export function buildInfoOptions(ffmpegLocation, { preferFreeFormats = false } = {}) {
+	/** @type {YtdlpInfoOptions} */
+	const options = {
+		dumpSingleJson: true,
+		noWarnings: true,
+		ffmpegLocation,
+		extractorArgs: 'youtube:player_client=android'
+	};
+	if (preferFreeFormats) options.preferFreeFormats = true;
+	return options;
+}
+
+/**
+ * yt-dlp options plus the file extension and content type for one download request.
+ * `formatType` is 'video', 'video_only' or 'audio'; `quality` is a maximum height such as
+ * '1080', or 'best' (or empty) for no limit.
+ * @param {string} formatType
+ * @param {string} quality
+ * @param {string} output
+ * @param {string} ffmpegLocation
+ * @returns {{ options: YtdlpDownloadOptions, ext: string, contentType: string }}
+ */
+export function buildDownloadOptions(formatType, quality, output, ffmpegLocation) {
+	/** @type {YtdlpDownloadOptions} */
+	const options = {
+		output,
+		ffmpegLocation,
+		noWarnings: true,
+		extractorArgs: 'youtube:player_client=android'
+	};
+	const heightLimit = quality && quality !== 'best' ? `[height<=${quality}]` : '';
+
+	if (formatType === 'audio') {
+		options.format = 'bestaudio/best';
+		options.extractAudio = true;
+		options.audioFormat = 'mp3';
+		return { options, ext: 'mp3', contentType: 'audio/mpeg' };
+	}
+	if (formatType === 'video_only') {
+		options.format = `bestvideo${heightLimit}[ext=mp4]/bestvideo${heightLimit}/best`;
+		return { options, ext: 'mp4', contentType: 'video/mp4' };
+	}
+	// Standard video + audio in the requested quality (or best available)
+	options.format = `bestvideo${heightLimit}[ext=mp4]+bestaudio[ext=m4a]/bestvideo${heightLimit}+bestaudio/best${heightLimit}[ext=mp4]/best${heightLimit}/best`;
+	options.mergeOutputFormat = 'mp4';
+	return { options, ext: 'mp4', contentType: 'video/mp4' };
+}
+
 async function parseBody(req) {
 	return new Promise((resolve) => {
 		let data = '';
@@ -57,13 +131,10 @@ export async function handleYoutubeInfo(req, res) {
 			return;
 		}
 
-		const info = await youtubedl(targetUrl, {
-			dumpSingleJson: true,
-			noWarnings: true,
-			preferFreeFormats: true,
-			ffmpegLocation: ffmpeg.path,
-			extractorArgs: 'youtube:player_client=android'
-		});
+		const info = await youtubedl(
+			targetUrl,
+			buildInfoOptions(ffmpeg.path, { preferFreeFormats: true })
+		);
 
 		const availableHeights = Array.from(
 			new Set(
@@ -121,12 +192,7 @@ export async function handleYoutubeDownload(req, res) {
 		// Fetch basic info first for safe title
 		let title = 'youtube_video';
 		try {
-			const info = await youtubedl(targetUrl, {
-				dumpSingleJson: true,
-				noWarnings: true,
-				ffmpegLocation: ffmpeg.path,
-				extractorArgs: 'youtube:player_client=android'
-			});
+			const info = await youtubedl(targetUrl, buildInfoOptions(ffmpeg.path));
 			if (info?.title) {
 				title = info.title;
 			}
@@ -134,48 +200,11 @@ export async function handleYoutubeDownload(req, res) {
 			// fallback title if dumpSingleJson fails
 		}
 
-		let dlFormat = '';
-		let mergeFormat = undefined;
-		let extractAudio = undefined;
-		let audioFormat = undefined;
-		let ext = 'mp4';
-		let contentType = 'video/mp4';
-
-		if (formatType === 'audio') {
-			dlFormat = 'bestaudio/best';
-			extractAudio = true;
-			audioFormat = 'mp3';
-			ext = 'mp3';
-			contentType = 'audio/mpeg';
-		} else if (formatType === 'video_only') {
-			const heightLimit = quality && quality !== 'best' ? `[height<=${quality}]` : '';
-			dlFormat = `bestvideo${heightLimit}[ext=mp4]/bestvideo${heightLimit}/best`;
-			ext = 'mp4';
-			contentType = 'video/mp4';
-		} else {
-			// Standard Video + Audio in user's requested quality (or best available)
-			const heightLimit = quality && quality !== 'best' ? `[height<=${quality}]` : '';
-			dlFormat = `bestvideo${heightLimit}[ext=mp4]+bestaudio[ext=m4a]/bestvideo${heightLimit}+bestaudio/best${heightLimit}[ext=mp4]/best${heightLimit}/best`;
-			mergeFormat = 'mp4';
-			ext = 'mp4';
-			contentType = 'video/mp4';
-		}
-
-		const dlOptions = {
-			output: outPattern,
-			format: dlFormat,
-			ffmpegLocation: ffmpeg.path,
-			noWarnings: true,
-			extractorArgs: 'youtube:player_client=android'
-		};
-
-		if (mergeFormat) {
-			dlOptions.mergeOutputFormat = mergeFormat;
-		}
-		if (extractAudio) {
-			dlOptions.extractAudio = true;
-			dlOptions.audioFormat = audioFormat;
-		}
+		const {
+			options: dlOptions,
+			ext,
+			contentType
+		} = buildDownloadOptions(formatType, quality, outPattern, ffmpeg.path);
 
 		await youtubedl(targetUrl, dlOptions);
 
