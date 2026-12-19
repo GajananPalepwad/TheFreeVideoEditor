@@ -54,8 +54,7 @@ export function buildInfoOptions(ffmpegLocation, { preferFreeFormats = false } =
 	const options = {
 		dumpSingleJson: true,
 		noWarnings: true,
-		ffmpegLocation,
-		extractorArgs: 'youtube:player_client=android'
+		ffmpegLocation
 	};
 	if (preferFreeFormats) options.preferFreeFormats = true;
 	return options;
@@ -76,8 +75,7 @@ export function buildDownloadOptions(formatType, quality, output, ffmpegLocation
 	const options = {
 		output,
 		ffmpegLocation,
-		noWarnings: true,
-		extractorArgs: 'youtube:player_client=android'
+		noWarnings: true
 	};
 	const heightLimit = quality && quality !== 'best' ? `[height<=${quality}]` : '';
 

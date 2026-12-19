@@ -30,6 +30,21 @@ describe('youtubeDownloader', () => {
 		});
 	});
 
+	describe('player client', () => {
+		it('leaves the client choice to yt-dlp (the android client returns no formats)', () => {
+			expect(buildInfoOptions('/opt/ffmpeg')).not.toHaveProperty('extractorArgs');
+			for (const formatType of ['video', 'video_only', 'audio']) {
+				const { options } = buildDownloadOptions(
+					formatType,
+					'1080',
+					'/tmp/x.%(ext)s',
+					'/opt/ffmpeg'
+				);
+				expect(options).not.toHaveProperty('extractorArgs');
+			}
+		});
+	});
+
 	describe('buildInfoOptions', () => {
 		it('asks yt-dlp for the video JSON and points it at ffmpeg', () => {
 			const options = buildInfoOptions('/opt/ffmpeg');
