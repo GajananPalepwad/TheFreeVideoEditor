@@ -112,6 +112,15 @@ npm run dev
 
 Visit [`http://localhost:4321`](http://localhost:4321) in your browser. The Astro landing page and full `/editor/` studio will be live with instant hot-module replacement (HMR).
 
+#### YouTube import on macOS
+
+The Import dialog's YouTube tab is served by the dev server through [`yt-dlp`](https://github.com/yt-dlp/yt-dlp). The copy that `youtube-dl-exec` downloads runs under the system Python, and macOS ships Python 3.9, but yt-dlp needs **Python 3.10 or newer**. Without it the dialog shows `ImportError: You are using an unsupported version of Python...`. Install yt-dlp with Homebrew and point the dev server at it:
+
+```bash
+brew install yt-dlp
+YOUTUBE_DL_DIR="$(dirname "$(which yt-dlp)")" npx astro dev
+```
+
 ---
 
 ## ⌨️ Keyboard Shortcuts
