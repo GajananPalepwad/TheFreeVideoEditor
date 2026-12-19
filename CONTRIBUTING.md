@@ -80,7 +80,7 @@ npm install
 npm run dev
 ```
 
-Open [**http://localhost:4321**](http://localhost:4321) in your browser. Navigating to `/editor` launches the full editing suite.
+Open [**http://localhost:4321**](http://localhost:4321) in your browser. Navigating to `/editor/` launches the full editing suite.
 
 > [!NOTE]
 > **Deployment Access**: Deployment keys and Cloudflare Workers production hosting are restricted to core maintainers. Contributors do not need deployment access; all development and verification are done locally via `npm run dev`, `npm test`, and `npm run preview`.

@@ -12,9 +12,9 @@ test.describe('Part 1 — Audio System Reproductions & Diagnostics', () => {
 			fs.mkdirSync(resultsDir, { recursive: true });
 		}
 
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		await page.evaluate(() => localStorage.clear());
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		// Create project
 		await page

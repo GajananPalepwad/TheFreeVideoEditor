@@ -6,7 +6,7 @@ test.describe('Gate J Evidence Closure', () => {
 		page
 	}) => {
 		test.setTimeout(180_000);
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		await page.waitForLoadState('domcontentloaded');
 
 		const benchmark = await page.evaluate(async () => {
@@ -133,7 +133,7 @@ test.describe('Gate J Evidence Closure', () => {
 		page
 	}) => {
 		test.setTimeout(120_000);
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		// Create project in UI
 		await page
@@ -241,7 +241,7 @@ test.describe('Gate J Evidence Closure', () => {
 	});
 
 	test('3. GPU oracle tolerances table across all 11 effects', async ({ page }) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		const oracles = await page.evaluate(async () => {
 			const render = await import('/src/editor/services/render/index.ts');
@@ -432,7 +432,7 @@ test.describe('Gate J Evidence Closure', () => {
 	test('4. Performance on M4: 1080p, 2 layers x 3 effects, CPU submit & GPU time, scopes overhead', async ({
 		page
 	}) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		const perf = await page.evaluate(async () => {
 			const render = await import('/src/editor/services/render/index.ts');

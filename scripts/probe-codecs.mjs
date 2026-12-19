@@ -70,7 +70,7 @@ async function probeBrowser(browserType, launchOptions, label) {
 	}
 	const context = await browser.newContext();
 	const page = await context.newPage();
-	await page.goto('http://localhost:4321/editor');
+	await page.goto('http://localhost:4321/editor/');
 
 	const info = await page.evaluate(async ({ videoConfigs, audioConfigs }) => {
 		const ua = navigator.userAgent;

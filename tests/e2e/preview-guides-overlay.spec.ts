@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('toggles preview safe margins, rule of thirds, and social media guides overlay', async ({
 	page
 }) => {
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page.getByRole('button', { name: 'New project' }).click();
 	await page
 		.getByRole('dialog', { name: 'Create a Project' })

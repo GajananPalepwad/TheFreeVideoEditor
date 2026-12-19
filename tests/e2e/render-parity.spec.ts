@@ -8,7 +8,7 @@ interface SceneResult {
 }
 
 async function openEditor(page: Page): Promise<void> {
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await expect(page.getByRole('dialog', { name: 'Your Projects' })).toBeVisible();
 }
 

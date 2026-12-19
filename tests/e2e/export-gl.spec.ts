@@ -22,7 +22,7 @@ test('WebGL2 worker export renders the same layers as Canvas2D', async ({ page }
 		Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, value: undefined });
 		Object.defineProperty(window, 'showOpenFilePicker', { configurable: true, value: undefined });
 	});
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page.evaluate(() => {
 		window.__TFVE_EXPORT_TEST_HOOKS__ ??= {};
 		window.__TFVE_EXPORT_TEST_HOOKS__.forceRenderer = 'webgl2';

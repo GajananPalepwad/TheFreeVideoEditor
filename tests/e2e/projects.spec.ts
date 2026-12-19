@@ -19,7 +19,7 @@ test('project manager, autosave, duplication, deletion, and TFVE recovery work e
 		Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, value: undefined });
 		Object.defineProperty(window, 'showOpenFilePicker', { configurable: true, value: undefined });
 	});
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	const manager = page.getByRole('dialog', { name: 'Your Projects' });
 	await expect(manager).toBeVisible();
 	await expect(manager.getByRole('heading', { name: 'No projects yet' })).toBeVisible();

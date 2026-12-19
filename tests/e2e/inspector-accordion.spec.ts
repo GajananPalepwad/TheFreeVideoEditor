@@ -4,7 +4,7 @@ test.describe('Inspector Accordion & Reveal on Effect Drop', () => {
 	test('closed vs open tabs are distinctly styled and dropping an effect expands and scrolls to it', async ({
 		page
 	}) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		const manager = page.locator('.project-manager-dialog');
 		await manager.waitFor({ state: 'visible', timeout: 5000 });
 		await manager.getByRole('button', { name: 'New project' }).click();

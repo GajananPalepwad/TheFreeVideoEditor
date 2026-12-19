@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 async function openProject(page: Page, query: string): Promise<void> {
-	await page.goto(`/editor${query}`);
+	await page.goto(`/editor/${query}`);
 	const manager = page.locator('.project-manager-dialog');
 	await manager.waitFor({ state: 'visible', timeout: 5000 });
 	await manager.getByRole('button', { name: 'New project' }).click();

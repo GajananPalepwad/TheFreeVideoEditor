@@ -4,7 +4,7 @@ test.describe('Still Frame Export Dialog', () => {
 	test('opens via transport button and Shift+E shortcut with correct slider styling', async ({
 		page
 	}) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		await page
 			.getByRole('dialog', { name: 'Your Projects' })
 			.getByRole('button', { name: 'New project' })

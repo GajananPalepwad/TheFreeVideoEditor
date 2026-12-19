@@ -4,7 +4,7 @@ test.describe('Gate S: Interchange & Relinking Verification', () => {
 	test('renders What’s transferred feature matrix table for all 4 interchange formats in Export dialog', async ({
 		page
 	}) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		const manager = page.getByRole('dialog', { name: 'Your Projects' });
 		await manager.getByRole('button', { name: 'New project' }).click();
 		const createDialog = page.getByRole('dialog', { name: 'Create a Project' });
@@ -50,7 +50,7 @@ test.describe('Gate S: Interchange & Relinking Verification', () => {
 	});
 
 	test('interchange roundtrip and offline media relinking audit', async ({ page }) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		const manager = page.getByRole('dialog', { name: 'Your Projects' });
 		await manager.getByRole('button', { name: 'New project' }).click();
 		const createDialog = page.getByRole('dialog', { name: 'Create a Project' });

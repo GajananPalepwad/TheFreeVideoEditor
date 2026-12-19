@@ -133,7 +133,7 @@ test('reproduces 1080p25 video-only import and immediate Program/Source preview'
 		console.info(`STOCK_CODEC_REPORT chrome-channel unavailable: ${String(error)}`);
 	}
 
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page
 		.getByRole('dialog', { name: 'Your Projects' })
 		.getByRole('button', { name: 'New project' })

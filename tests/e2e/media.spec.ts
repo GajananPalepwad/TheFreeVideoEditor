@@ -13,7 +13,7 @@ test('imports, persists, and archives local media with a project', async ({ page
 		Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, value: undefined });
 		Object.defineProperty(window, 'showOpenFilePicker', { configurable: true, value: undefined });
 	});
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	const manager = page.getByRole('dialog', { name: 'Your Projects' });
 	await manager.getByRole('button', { name: 'New project' }).click();
 	const newProjectDialog = page.getByRole('dialog', { name: 'Create a Project' });

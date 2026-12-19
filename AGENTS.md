@@ -16,7 +16,7 @@ Tailwind 4, Zustand 5 + Immer, Zod 4, WebGL2/Canvas2D rendering, WebCodecs (medi
 | Task                    | Command                                                               |
 | ----------------------- | --------------------------------------------------------------------- |
 | Dev server (agents)     | `npx astro dev --background`, then `astro dev status \| logs \| stop` |
-| Editor URL              | `http://localhost:4321/editor`                                        |
+| Editor URL              | `http://localhost:4321/editor/`                                       |
 | Typecheck (required)    | `npx astro sync` once on a fresh clone, then `npx tsc --noEmit`       |
 | Unit tests, whole suite | `npm test`                                                            |
 | Unit tests, some files  | `npx vitest run <path> [<path>...]`                                   |
@@ -40,7 +40,7 @@ Tailwind 4, Zustand 5 + Immer, Zod 4, WebGL2/Canvas2D rendering, WebCodecs (medi
 | `src/editor/services/` | Browser and hardware: render (WebGL2/Canvas2D), playback, export, audio  |
 | `src/editor/state/`    | Zustand store, actions, undo/redo                                        |
 | `src/editor/ui/`       | React components: timeline, inspector, graphics panel, preview           |
-| `src/pages/`           | Astro pages (`/editor` mounts the app)                                   |
+| `src/pages/`           | Astro pages (`/editor/` mounts the app)                                  |
 | `public/templates/`    | `.grafree` motion templates                                              |
 | `tests/e2e/`           | Playwright specs. Unit tests sit next to the code as `*.test.ts`         |
 | `docs/`                | One guide per area (`TEMPLATES.md`, `ANIMATION.md`, `RENDERING.md`, ...) |

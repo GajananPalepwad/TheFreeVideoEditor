@@ -10,7 +10,7 @@ test.describe('Gate P: Captions System E2E', () => {
 		});
 		page.on('pageerror', (error) => browserProblems.push(`pageerror: ${error.message}`));
 
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		const manager = page.locator('.project-manager-dialog');
 		try {
 			await manager.waitFor({ state: 'visible', timeout: 5000 });

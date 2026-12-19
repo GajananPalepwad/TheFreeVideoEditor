@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test.describe('Gate I Evidence Gaps', () => {
 	test('481-frame 480p synthetic export speed: Canvas2D vs WebGL2', async ({ page }) => {
 		test.setTimeout(180_000);
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		const benchmark = await page.evaluate(async () => {
 			const renderPath = '/src/editor/services/render/index.ts';
@@ -103,7 +103,7 @@ test.describe('Gate I Evidence Gaps', () => {
 
 	test('keyframed animated export parity test across Canvas2D and WebGL2', async ({ page }) => {
 		test.setTimeout(120_000);
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		const parity = await page.evaluate(async () => {
 			const renderPath = '/src/editor/services/render/index.ts';
@@ -250,7 +250,7 @@ test.describe('Gate I Evidence Gaps', () => {
 		page
 	}) => {
 		test.setTimeout(90_000);
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		// Create project
 		await page

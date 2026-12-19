@@ -12,7 +12,7 @@ test('tracking slice 3: add mask, track clip, track mask shape, verify keyframes
 	});
 	page.on('pageerror', (error) => browserProblems.push(`pageerror: ${error.message}`));
 
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page
 		.getByRole('dialog', { name: 'Your Projects' })
 		.getByRole('button', { name: 'New project' })

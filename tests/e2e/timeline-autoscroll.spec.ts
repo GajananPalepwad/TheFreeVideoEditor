@@ -22,7 +22,7 @@ declare global {
 test('timeline auto-scrolls horizontally and vertically during marquee selection', async ({
 	page
 }) => {
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page.getByRole('button', { name: 'New project' }).click();
 	await page
 		.getByRole('dialog', { name: 'Create a Project' })
@@ -95,7 +95,7 @@ test('timeline auto-scrolls horizontally and vertically during marquee selection
 });
 
 test('timeline auto-scrolls horizontally and vertically during clip drag', async ({ page }) => {
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page.getByRole('button', { name: 'New project' }).click();
 	await page
 		.getByRole('dialog', { name: 'Create a Project' })
@@ -154,7 +154,7 @@ test('timeline auto-scrolls horizontally and vertically during clip drag', async
 test('marquee selection accurately selects clips that scroll into view during auto-scroll', async ({
 	page
 }) => {
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page.getByRole('button', { name: 'New project' }).click();
 	await page
 		.getByRole('dialog', { name: 'Create a Project' })

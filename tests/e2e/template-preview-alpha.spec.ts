@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 async function openEditor(page: Page): Promise<void> {
-	await page.goto('/editor?renderer=webgl2');
+	await page.goto('/editor/?renderer=webgl2');
 	// Importing the renderer for the first time can make Vite re-optimise and reload the page, so
 	// load it before a project exists.
 	await page.evaluate(async () => {
@@ -9,7 +9,7 @@ async function openEditor(page: Page): Promise<void> {
 		await import(/* @vite-ignore */ path);
 	});
 	await page.waitForLoadState('load');
-	await page.goto('/editor?renderer=webgl2');
+	await page.goto('/editor/?renderer=webgl2');
 	const manager = page.locator('.project-manager-dialog');
 	await manager.waitFor({ state: 'visible', timeout: 5000 });
 	await manager.getByRole('button', { name: 'New project' }).click();

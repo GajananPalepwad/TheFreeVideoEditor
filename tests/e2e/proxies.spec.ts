@@ -9,7 +9,7 @@ test.describe('Proxy media lifecycle and playback', () => {
 	});
 
 	async function createProject(page: Page, name: string): Promise<void> {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		const manager = page.getByRole('dialog', { name: 'Your Projects' });
 		await manager.getByRole('button', { name: 'New project' }).click();
 		const dialog = page.getByRole('dialog', { name: 'Create a Project' });

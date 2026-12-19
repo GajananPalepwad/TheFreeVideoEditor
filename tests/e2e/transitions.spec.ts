@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test.describe('Gate K: Transitions Verification', () => {
 	test('1. Core transitions rendering across all shaders', async ({ page }) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		const result = await page.evaluate(async () => {
 			// @ts-ignore
@@ -82,7 +82,7 @@ test.describe('Gate K: Transitions Verification', () => {
 	});
 
 	test('2. Timeline and Inspector UI interaction with Transitions', async ({ page }) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		const manager = page.locator('.project-manager-dialog');
 		try {
 			await manager.waitFor({ state: 'visible', timeout: 5000 });
@@ -126,7 +126,7 @@ test.describe('Gate K: Transitions Verification', () => {
 	test('3. GlCompositor full-canvas transition rendering (verifying full canvas coverage)', async ({
 		page
 	}) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		const renderResult = await page.evaluate(async () => {
 			// @ts-ignore
@@ -213,7 +213,7 @@ test.describe('Gate K: Transitions Verification', () => {
 	});
 
 	test('4. Canvas2D transition rendering parity', async ({ page }) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		const renderResult = await page.evaluate(async () => {
 			// @ts-ignore
@@ -295,7 +295,7 @@ test.describe('Gate K: Transitions Verification', () => {
 	});
 
 	test('5. Timeline export with active transitions produces valid encoded video', async ({ page }) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 
 		const exportResult = await page.evaluate(async () => {
 			// @ts-ignore
@@ -402,7 +402,7 @@ test.describe('Gate K: Transitions Verification', () => {
 	test('6. User workflow: playhead transition apply, drop replacement, and Inspector parameter editing', async ({
 		page
 	}) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		const manager = page.locator('.project-manager-dialog');
 		try {
 			await manager.waitFor({ state: 'visible', timeout: 5000 });

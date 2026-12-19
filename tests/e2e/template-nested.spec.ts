@@ -1,13 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 
 async function openProject(page: Page): Promise<void> {
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page.evaluate(async () => {
 		const path = (name: string) => `/src/editor/${name}`;
 		await import(/* @vite-ignore */ path('core/templates/builtinTemplates.ts'));
 	});
 	await page.waitForLoadState('load');
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	const manager = page.locator('.project-manager-dialog');
 	await manager.waitFor({ state: 'visible', timeout: 5000 });
 	await manager.getByRole('button', { name: 'New project' }).click();

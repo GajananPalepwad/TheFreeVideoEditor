@@ -70,7 +70,7 @@ test('timeline edits through drag, keyboard, autosave, reload, and native projec
 		Object.defineProperty(window, 'showOpenFilePicker', { value: undefined, configurable: true });
 	});
 
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page
 		.getByRole('dialog', { name: 'Your Projects' })
 		.getByRole('button', { name: 'New project' })
@@ -175,7 +175,7 @@ test('timeline edits through drag, keyboard, autosave, reload, and native projec
 });
 
 test('virtualizes 500 timeline clips and keeps scrub interactions responsive', async ({ page }) => {
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page
 		.getByRole('dialog', { name: 'Your Projects' })
 		.getByRole('button', { name: 'New project' })
@@ -293,7 +293,7 @@ test('virtualizes 500 timeline clips and keeps scrub interactions responsive', a
 });
 
 test('resizes tracks and keeps video above audio tracks', async ({ page }) => {
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page
 		.getByRole('dialog', { name: 'Your Projects' })
 		.getByRole('button', { name: 'New project' })

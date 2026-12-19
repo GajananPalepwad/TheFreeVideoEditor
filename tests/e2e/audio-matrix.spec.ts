@@ -16,9 +16,9 @@ async function setupEditorWithFixture(
 	page: Page,
 	fixtureFile = 'tests/fixtures/audio/sine-1khz.wav'
 ): Promise<void> {
-	await page.goto('/editor');
+	await page.goto('/editor/');
 	await page.evaluate(() => localStorage.clear());
-	await page.goto('/editor');
+	await page.goto('/editor/');
 
 	// Create project
 	await page

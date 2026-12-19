@@ -11,7 +11,7 @@ test.describe('Opt-in Real Whisper STT Recognition Test', () => {
 			'Opt-in test skipped by default. Run with `npm run test:captions:real` to execute.'
 		);
 
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		const manager = page.locator('.project-manager-dialog');
 		try {
 			await manager.waitFor({ state: 'visible', timeout: 5000 });

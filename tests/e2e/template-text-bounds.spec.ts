@@ -10,7 +10,7 @@ const EDGE = 4;
 
 test.describe('Template text fits its bounds', () => {
 	test.beforeEach(async ({ page }) => {
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		// Importing these modules for the first time can make Vite re-optimise and reload the page, so
 		// load them first.
 		await page.evaluate(async () => {
@@ -23,7 +23,7 @@ test.describe('Template text fits its bounds', () => {
 			await import(/* @vite-ignore */ path('services/render/text/fontLoader.ts'));
 		});
 		await page.waitForLoadState('load');
-		await page.goto('/editor');
+		await page.goto('/editor/');
 		await page.waitForLoadState('load');
 	});
 
