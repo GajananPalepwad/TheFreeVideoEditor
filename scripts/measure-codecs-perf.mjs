@@ -14,7 +14,7 @@ async function runPerfMeasurements() {
 		Object.defineProperty(window, 'showOpenFilePicker', { configurable: true, value: undefined });
 	});
 
-	await page.goto('http://localhost:4321/editor');
+	await page.goto('http://localhost:4321/editor/');
 
 	console.log('--- 1. MEASURING GPU FRAME TIMES & READBACK WITH gl.finish() ---');
 	const gpuResults = await page.evaluate(async () => {
