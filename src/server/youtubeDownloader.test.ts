@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { buildDownloadOptions, buildInfoOptions, isYoutubeUrl } from './youtubeDownloader.mjs';
+import {
+	buildDownloadOptions,
+	buildInfoOptions,
+	cleanYtdlpError,
+	isYoutubeUrl
+} from './youtubeDownloader.mjs';
 
 describe('youtubeDownloader', () => {
 	describe('isYoutubeUrl', () => {
@@ -103,6 +108,41 @@ describe('youtubeDownloader', () => {
 			expect(plan.options.audioFormat).toBe('mp3');
 			expect(plan.options.mergeOutputFormat).toBeUndefined();
 			expect([plan.ext, plan.contentType]).toEqual(['mp3', 'audio/mpeg']);
+		});
+	});
+
+	describe('cleanYtdlpError', () => {
+		// What the yt-dlp zipapp prints when the system Python is too old (e.g. macOS 3.9).
+		const python39Traceback = [
+			'Traceback (most recent call last):',
+			'  File "/usr/lib/python3.9/runpy.py", line 197, in _run_module_as_main',
+			'    return _run_code(code, main_globals, None,',
+			'  File "/usr/lib/python3.9/runpy.py", line 87, in _run_code',
+			'    exec(code, run_globals)',
+			'  File "/Users/me/node_modules/youtube-dl-exec/bin/yt-dlp/__main__.py", line 10, in <module>',
+			'    import yt_dlp',
+			'ImportError: You are using an unsupported version of Python. Only Python versions 3.10 and above are supported by yt-dlp',
+			''
+		].join('\n');
+
+		it('returns the last line of a Python traceback, not the first', () => {
+			expect(cleanYtdlpError(python39Traceback)).toBe(
+				'ImportError: You are using an unsupported version of Python. Only Python versions 3.10 and above are supported by yt-dlp'
+			);
+		});
+
+		it('ignores trailing blank lines after the traceback', () => {
+			expect(cleanYtdlpError(`${python39Traceback}\n\n  \n`)).toMatch(/^ImportError: /);
+		});
+
+		it('drops the "ERROR: [extractor]" prefix and keeps only the first line otherwise', () => {
+			const raw =
+				'ERROR: [youtube] aqz-KE-bpKQ: Video unavailable. This video is private\nsecond line';
+			expect(cleanYtdlpError(raw)).toBe('aqz-KE-bpKQ: Video unavailable. This video is private');
+		});
+
+		it('keeps a message that has no prefix and no newline unchanged', () => {
+			expect(cleanYtdlpError('Download failed.')).toBe('Download failed.');
 		});
 	});
 });

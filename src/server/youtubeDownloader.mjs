@@ -24,6 +24,21 @@ function sanitizeFilename(name) {
 }
 
 /**
+ * Turns raw yt-dlp stderr into the one-line message shown in the Import dialog. A Python traceback
+ * (e.g. yt-dlp refusing to start on an old system Python) puts the real reason on its last line,
+ * so that line is used instead of the useless "Traceback (most recent call last):" header.
+ * @param {string} rawErr
+ * @returns {string}
+ */
+export function cleanYtdlpError(rawErr) {
+	if (/^Traceback \(most recent call last\):/m.test(rawErr)) {
+		const lines = rawErr.split('\n').filter((line) => line.trim() !== '');
+		return lines[lines.length - 1].trim();
+	}
+	return rawErr.replace(/ERROR:\s*(\[[^\]]+\]\s*)?/i, '').split('\n')[0] || rawErr;
+}
+
+/**
  * @typedef {object} YtdlpInfoOptions
  * @property {boolean} dumpSingleJson
  * @property {boolean} noWarnings
@@ -154,7 +169,8 @@ export async function handleYoutubeInfo(req, res) {
 		);
 	} catch (err) {
 		const rawErr = (err && (err.stderr || err.message)) || 'Failed to fetch YouTube video info.';
-		const cleanErr = rawErr.replace(/ERROR:\s*(\[[^\]]+\]\s*)?/i, '').split('\n')[0] || rawErr;
+		console.error('[youtube-info] yt-dlp failed:', rawErr);
+		const cleanErr = cleanYtdlpError(rawErr);
 		res.statusCode = 400;
 		res.setHeader('Content-Type', 'application/json');
 		res.end(JSON.stringify({ error: cleanErr }));
@@ -271,7 +287,8 @@ export async function handleYoutubeDownload(req, res) {
 		}
 
 		const rawErr = (err && (err.stderr || err.message)) || 'Download failed.';
-		const cleanErr = rawErr.replace(/ERROR:\s*(\[[^\]]+\]\s*)?/i, '').split('\n')[0] || rawErr;
+		console.error('[download-youtube] yt-dlp failed:', rawErr);
+		const cleanErr = cleanYtdlpError(rawErr);
 
 		if (!res.headersSent) {
 			res.statusCode = 400;
