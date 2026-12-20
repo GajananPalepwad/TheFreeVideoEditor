@@ -3247,7 +3247,7 @@ export function createEditorStore() {
 									previewBase,
 									drag.clipIds[0],
 									drag.kind === 'trim-start' ? 'start' : 'end',
-									baseTime + snappedTime - drag.pointerStartTime,
+									options.snappedTo ?? baseTime + snappedTime - drag.pointerStartTime,
 									unlink
 								);
 							}
@@ -3317,6 +3317,12 @@ export function createEditorStore() {
 					// If the user just clicked without dragging/moving/trimming, do not mutate or trigger autosave
 					const delta = drag.pointerTime - drag.pointerStartTime;
 					const originalAnchor = drag.original[0];
+					const trimStart = drag.kind === 'trim-start';
+					const trimEnd = drag.kind === 'trim-end';
+					const originalTrimTime =
+						originalAnchor && (trimStart || trimEnd)
+							? originalAnchor.start + (trimEnd ? originalAnchor.duration : 0)
+							: undefined;
 					const unchangedMove =
 						drag.kind === 'move' &&
 						delta === 0 &&
@@ -3324,11 +3330,12 @@ export function createEditorStore() {
 						(!drag.targetTrackId ||
 							!originalAnchor ||
 							drag.targetTrackId === originalAnchor.trackId);
-					const unchangedTrimOrSlip =
-						(drag.kind === 'trim-start' || drag.kind === 'trim-end' || drag.kind === 'slip') &&
-						delta === 0;
+					const unchangedTrim =
+						originalTrimTime !== undefined &&
+						(drag.snappedTo === undefined ? delta === 0 : drag.snappedTo === originalTrimTime);
+					const unchangedSlip = drag.kind === 'slip' && delta === 0;
 
-					if (unchangedMove || unchangedTrimOrSlip) {
+					if (unchangedMove || unchangedTrim || unchangedSlip) {
 						set((state) => {
 							state.timeline.drag = null;
 						});
@@ -3480,19 +3487,12 @@ export function createEditorStore() {
 											}))
 										};
 									}
-									const original = drag.original[0];
-									const baseTime =
-										drag.kind === 'trim-start'
-											? original?.start
-											: original
-												? original.start + original.duration
-												: undefined;
-									if (!drag.clipIds[0] || baseTime === undefined) return view;
+									if (!drag.clipIds[0] || originalTrimTime === undefined) return view;
 									return trimClipOperation(
 										view,
 										drag.clipIds[0],
-										drag.kind === 'trim-start' ? 'start' : 'end',
-										baseTime + drag.pointerTime - drag.pointerStartTime,
+										trimStart ? 'start' : 'end',
+										drag.snappedTo ?? originalTrimTime + delta,
 										drag.unlink
 									);
 								}),

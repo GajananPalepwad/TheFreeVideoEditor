@@ -17,6 +17,7 @@ project mutation path.
   not committed.
 - Drag previews are coalesced to animation frames. A successful pointer release
   commits one project mutation; cancellation leaves the project unchanged.
+  A snapped trim uses the snap point directly, subject to the usual trim limits.
 - In the local YouTube downloader, **Download & Import** with a time range adds
   the media and places the clip near the playhead in one undo step. Clip length
   comes from the downloaded file. Full-video imports go to the media library.

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createEmptyProject, isAnimated, propertyCurve, readProperty } from '../core';
+import { createEmptyProject, isAnimated, propertyCurve, readProperty, trimClip } from '../core';
 import type {
 	AssetId,
 	ClipId,
@@ -157,6 +157,73 @@ describe('editor store', () => {
 		expect(store.getState().redo()).toBe(true);
 		expect(store.getState().project?.assets[asset.id]?.duration).toBe(3_010_000);
 	});
+
+	it.each([
+		{ edge: 'start', snapTarget: 1_000_000, pointerStartTime: 1_000_000, pointerTime: 995_000 },
+		{ edge: 'end', snapTarget: 4_500_000, pointerStartTime: 6_000_000, pointerTime: 4_482_000 }
+	] as const)(
+		'lands a snapped trim-$edge exactly on the target from an off-grid edge',
+		async ({ edge, snapTarget, pointerStartTime, pointerTime }) => {
+			const store = createEditorStore();
+			await store.getState().createProject({ name: 'Trim snap target' });
+			vi.mocked(probeMedia).mockResolvedValueOnce({
+				kind: 'video',
+				duration: 5_018_000,
+				hasAudio: false,
+				audioChecked: true
+			});
+			const imported = await store
+				.getState()
+				.importMedia([new File(['fixture'], 'Trim.mp4', { type: 'video/mp4' })]);
+			const readTrack = () =>
+				store.getState().project!.tracks.find((track) => track.kind === 'video')!;
+			const trackId = readTrack().id;
+			expect(
+				store.getState().addAssetToTimeline(imported!.imported[0]!.id, trackId, 1_000_000)
+			).toBe(true);
+			const clipId = readTrack().clips[0]!.id;
+			if (edge === 'start') {
+				await store
+					.getState()
+					.replaceProject(trimClip(store.getState().project!, clipId, 'start', 1_005_000));
+			}
+			const clip = readTrack().clips[0]!;
+			const original = {
+				clipId,
+				trackId,
+				start: clip.start,
+				duration: clip.duration,
+				sourceIn: clip.sourceIn,
+				sourceOut: clip.sourceOut
+			};
+			const edgeTime = (position: { start: number; duration: number }) =>
+				edge === 'start' ? position.start : position.start + position.duration;
+			expect(edgeTime(original)).toBe(edge === 'start' ? 1_005_000 : 6_018_000);
+			store.getState().beginTimelineDrag({
+				kind: edge === 'start' ? 'trim-start' : 'trim-end',
+				clipIds: [clipId],
+				original: [original],
+				preview: [original],
+				pointerStartTime,
+				pointerTime: pointerStartTime,
+				allowed: true,
+				unlink: false
+			});
+			store.getState().updateTimelineDrag(pointerTime, { snappedTo: snapTarget });
+
+			const preview = store.getState().timeline.drag?.preview[0];
+			const committed = store.getState().commitTimelineDrag();
+			expect({
+				preview: edgeTime(preview!),
+				committed,
+				edge: edgeTime(readTrack().clips[0]!)
+			}).toEqual({
+				preview: snapTarget,
+				committed: true,
+				edge: snapTarget
+			});
+		}
+	);
 
 	it('does not import or place a completed range in a different project', async () => {
 		const store = createEditorStore();
