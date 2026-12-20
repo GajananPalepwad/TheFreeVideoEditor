@@ -43,6 +43,15 @@ test('imports, persists, and archives local media with a project', async ({ page
 	await expect(assets.getByRole('option')).toHaveCount(3, { timeout: 20_000 });
 	// Newest imported file (still.png) is at top
 	await expect(assets.getByRole('option').first()).toContainText('still.png');
+	await expect(
+		assets.getByRole('option').filter({ hasText: 'sample.mp4' }).locator('img.asset-poster')
+	).toBeVisible({ timeout: 20_000 });
+	await expect(
+		assets.getByRole('option').filter({ hasText: 'still.png' }).locator('img.asset-poster')
+	).toBeVisible({ timeout: 20_000 });
+	await expect(
+		assets.getByRole('option').filter({ hasText: 'tone.wav' }).locator('.audio-waveform')
+	).toBeVisible({ timeout: 20_000 });
 	// Thumbnail height fixed at 48px
 	await expect(page.locator('.media-asset-preview').first()).toHaveCSS('height', '48px');
 	await page.getByRole('button', { name: 'Grid view' }).click();
