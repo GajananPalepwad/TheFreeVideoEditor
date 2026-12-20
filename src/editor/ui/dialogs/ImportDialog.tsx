@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent, type SyntheticEvent } from 'react';
 import { ACCEPTED_MEDIA_INPUT } from '../../core';
+import { resolveYoutubeTimeRange } from '../../core/youtubeTimeRange.mjs';
 import { useEditorStore } from '../../state/EditorProvider';
 import { openFiles } from '../../services/storage/fileAccess';
 import './import-dialog.css';
@@ -15,6 +16,7 @@ interface VideoInfo {
 	thumbnail: string;
 	uploader: string;
 	availableQualities?: number[];
+	supportsTimeRange?: boolean;
 }
 
 interface InstagramInfo {
@@ -37,6 +39,12 @@ function formatDuration(seconds: number): string {
 		return `${h}:${remM.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
 	}
 	return `${remM}:${s.toString().padStart(2, '0')}`;
+}
+
+function formatRangeLength(durationUs: number): string {
+	const seconds = formatDuration(durationUs / 1_000_000);
+	const fraction = (durationUs % 1_000_000).toString().padStart(6, '0').replace(/0+$/, '');
+	return fraction ? `${seconds}.${fraction}` : seconds;
 }
 
 const YOUTUBE_REGEX =
@@ -95,7 +103,9 @@ export default function ImportDialog() {
 
 	// YouTube states
 	const [youtubeUrl, setYoutubeUrl] = useState('');
-	const [videoInfo, setVideoInfo] = useState<VideoInfo | null>(null);
+	const [youtubeInfo, setYoutubeInfo] = useState<{ url: string; info: VideoInfo } | null>(null);
+	const [rangeStart, setRangeStart] = useState('');
+	const [rangeEnd, setRangeEnd] = useState('');
 	const [isFetchingInfo, setIsFetchingInfo] = useState(false);
 	const [formatType, setFormatType] = useState<FormatType>('video');
 	const [quality, setQuality] = useState<VideoQuality>('best');
@@ -120,8 +130,14 @@ export default function ImportDialog() {
 	const urlInputRef = useRef<HTMLInputElement>(null);
 	const instaUrlInputRef = useRef<HTMLInputElement>(null);
 	const abortControllerRef = useRef<AbortController | null>(null);
-	const debounceTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const instaDebounceTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const videoInfo = youtubeInfo?.url === youtubeUrl.trim() ? youtubeInfo.info : null;
+	const durationUs = Math.round((videoInfo?.duration ?? 0) * 1_000_000);
+	const canSelectRange =
+		videoInfo?.supportsTimeRange === true && Number.isSafeInteger(durationUs) && durationUs > 0;
+	const { range, error: rangeError } = canSelectRange
+		? resolveYoutubeTimeRange(rangeStart, rangeEnd, durationUs)
+		: {};
 
 	// Sync dialog open/close
 	useEffect(() => {
@@ -159,38 +175,41 @@ export default function ImportDialog() {
 
 	// Auto-fetch info when valid YouTube URL is entered
 	useEffect(() => {
-		if (debounceTimeoutRef.current) {
-			clearTimeout(debounceTimeoutRef.current);
-		}
-
 		const trimmed = youtubeUrl.trim();
-		if (!trimmed || !YOUTUBE_REGEX.test(trimmed)) {
-			setVideoInfo(null);
-			return;
-		}
+		if (!isOpen || !YOUTUBE_REGEX.test(trimmed)) return;
 
-		debounceTimeoutRef.current = setTimeout(async () => {
+		const controller = new AbortController();
+		const timeout = setTimeout(async () => {
 			setIsFetchingInfo(true);
 			try {
-				const res = await fetch(`/api/youtube-info?url=${encodeURIComponent(trimmed)}`);
+				const res = await fetch(`/api/youtube-info?url=${encodeURIComponent(trimmed)}`, {
+					signal: controller.signal
+				});
 				if (res.ok) {
 					const data = (await res.json()) as VideoInfo;
-					setVideoInfo(data);
-					setErrorMessage('');
+					if (!controller.signal.aborted) setYoutubeInfo({ url: trimmed, info: data });
 				}
 			} catch {
 				// Non-fatal preview fetch error
 			} finally {
-				setIsFetchingInfo(false);
+				if (!controller.signal.aborted) setIsFetchingInfo(false);
 			}
 		}, 450);
 
 		return () => {
-			if (debounceTimeoutRef.current) {
-				clearTimeout(debounceTimeoutRef.current);
-			}
+			clearTimeout(timeout);
+			controller.abort();
 		};
-	}, [youtubeUrl]);
+	}, [isOpen, youtubeUrl]);
+
+	function changeYoutubeUrl(url: string) {
+		setYoutubeUrl(url);
+		setYoutubeInfo(null);
+		setRangeStart('');
+		setRangeEnd('');
+		setIsFetchingInfo(false);
+		setErrorMessage('');
+	}
 
 	// Auto-fetch info when valid Instagram URL is entered
 	useEffect(() => {
@@ -270,6 +289,7 @@ export default function ImportDialog() {
 			);
 			return;
 		}
+		if (rangeError) return;
 
 		setErrorMessage('');
 		setSuccessMessage('');
@@ -299,7 +319,8 @@ export default function ImportDialog() {
 				body: JSON.stringify({
 					url: trimmedUrl,
 					formatType,
-					quality
+					quality,
+					...(range ? { range } : {})
 				}),
 				signal: controller.signal
 			});
@@ -374,8 +395,7 @@ export default function ImportDialog() {
 			setIsDownloading(false);
 			setTimeout(() => {
 				close();
-				setYoutubeUrl('');
-				setVideoInfo(null);
+				changeYoutubeUrl('');
 				setSuccessMessage('');
 			}, 1000);
 		} catch (err: unknown) {
@@ -783,7 +803,7 @@ export default function ImportDialog() {
 										className="import-url-input"
 										placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
 										value={youtubeUrl}
-										onChange={(e) => setYoutubeUrl(e.target.value)}
+										onChange={(e) => changeYoutubeUrl(e.target.value)}
 										disabled={isDownloading}
 										aria-label="YouTube video URL"
 									/>
@@ -792,9 +812,7 @@ export default function ImportDialog() {
 											type="button"
 											className="import-input-clear"
 											onClick={() => {
-												setYoutubeUrl('');
-												setVideoInfo(null);
-												setErrorMessage('');
+												changeYoutubeUrl('');
 												urlInputRef.current?.focus();
 											}}
 											aria-label="Clear URL input"
@@ -843,6 +861,46 @@ export default function ImportDialog() {
 										)}
 									</div>
 								</div>
+							)}
+
+							{canSelectRange && !isDownloading && (
+								<fieldset className="import-time-range">
+									<legend className="import-field-label">Time range (optional)</legend>
+									<div className="import-options-grid">
+										<label className="import-option-field">
+											<span className="import-field-label">Start time</span>
+											<input
+												className="import-url-input"
+												placeholder="0:00"
+												value={rangeStart}
+												onChange={(e) => setRangeStart(e.target.value)}
+												aria-invalid={Boolean(rangeError)}
+												aria-describedby="youtube-time-range-status"
+											/>
+										</label>
+										<label className="import-option-field">
+											<span className="import-field-label">End time</span>
+											<input
+												className="import-url-input"
+												placeholder={formatDuration(durationUs / 1_000_000)}
+												value={rangeEnd}
+												onChange={(e) => setRangeEnd(e.target.value)}
+												aria-invalid={Boolean(rangeError)}
+												aria-describedby="youtube-time-range-status"
+											/>
+										</label>
+									</div>
+									<p
+										id="youtube-time-range-status"
+										className="import-panel-desc"
+										aria-live="polite"
+									>
+										{rangeError ??
+											(range
+												? `Selected length: ${formatRangeLength(range.endUs - range.startUs)}`
+												: 'Use mm:ss or hh:mm:ss. Leave both blank for the full video.')}
+									</p>
+								</fieldset>
 							)}
 
 							{/* Download Options: Audio / Video & Quality */}
@@ -999,7 +1057,7 @@ export default function ImportDialog() {
 										<button
 											type="button"
 											className="secondary-button"
-											disabled={!youtubeUrl.trim()}
+											disabled={!youtubeUrl.trim() || Boolean(rangeError)}
 											onClick={(e) => void handleYoutubeDownload(e, true)}
 											title="Download file to computer only"
 										>
@@ -1008,7 +1066,7 @@ export default function ImportDialog() {
 										<button
 											type="submit"
 											className="primary-button"
-											disabled={!youtubeUrl.trim() || !project}
+											disabled={!youtubeUrl.trim() || !project || Boolean(rangeError)}
 											title="1-Click download and import into project"
 										>
 											Download & Import (1-Click)
