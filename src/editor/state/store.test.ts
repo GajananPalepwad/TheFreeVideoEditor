@@ -225,6 +225,79 @@ describe('editor store', () => {
 		}
 	);
 
+	it.each([
+		{ edge: 'start', mode: 'drag' },
+		{ edge: 'end', mode: 'drag' },
+		{ edge: 'start', mode: 'direct trim' },
+		{ edge: 'end', mode: 'direct trim' }
+	] as const)(
+		'trims one 60 fps frame from the $edge by $mode in a 30 fps project',
+		async ({ edge, mode }) => {
+			const store = createEditorStore();
+			await store.getState().createProject({ name: 'Nested trim frame rate' });
+			const project = store.getState().project!;
+			expect(project.settings.fps).toBe(30);
+			const sequenceId = store.getState().createSequence('60 fps sequence', {
+				...project.settings,
+				fps: 60
+			})!;
+			store.getState().openSequence(sequenceId);
+			vi.mocked(probeMedia).mockResolvedValueOnce({
+				kind: 'video',
+				duration: 5_000_000,
+				hasAudio: false,
+				audioChecked: true
+			});
+			const result = await store
+				.getState()
+				.importMedia([new File(['fixture'], 'Nested trim.mp4', { type: 'video/mp4' })], {
+					projectId: project.id,
+					sequenceId,
+					time: 1_000_000
+				});
+			expect(result?.failed).toEqual([]);
+			const readTrack = () =>
+				store
+					.getState()
+					.project!.sequences![sequenceId]!.tracks.find((track) => track.kind === 'video')!;
+			const track = readTrack();
+			const clip = track.clips[0]!;
+			expect(clip).toMatchObject({ start: 1_000_000, duration: 5_000_000 });
+			const pointerStartTime = edge === 'start' ? 1_000_000 : 6_000_000;
+			const pointerTime = edge === 'start' ? 1_016_667 : 5_983_333;
+			if (mode === 'drag') {
+				const original = {
+					clipId: clip.id,
+					trackId: track.id,
+					start: clip.start,
+					duration: clip.duration,
+					sourceIn: clip.sourceIn,
+					sourceOut: clip.sourceOut
+				};
+				store.getState().beginTimelineDrag({
+					kind: edge === 'start' ? 'trim-start' : 'trim-end',
+					clipIds: [clip.id],
+					original: [original],
+					preview: [original],
+					pointerStartTime,
+					pointerTime: pointerStartTime,
+					allowed: true,
+					unlink: false
+				});
+				store.getState().updateTimelineDrag(pointerTime);
+				expect(store.getState().commitTimelineDrag()).toBe(true);
+			} else {
+				expect(store.getState().trimClip(clip.id, edge, pointerTime)).toBe(true);
+			}
+			const trimmed = readTrack().clips[0]!;
+			expect(trimmed).toMatchObject(
+				edge === 'start'
+					? { start: 1_016_667, duration: 4_983_333, sourceIn: 16_667, sourceOut: 5_000_000 }
+					: { start: 1_000_000, duration: 4_983_333, sourceIn: 0, sourceOut: 4_983_333 }
+			);
+		}
+	);
+
 	it('does not import or place a completed range in a different project', async () => {
 		const store = createEditorStore();
 		await store.getState().createProject({ name: 'Original target' });

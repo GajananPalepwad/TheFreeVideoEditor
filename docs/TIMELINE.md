@@ -8,7 +8,7 @@ project mutation path.
 ## Placement and overlap
 
 - Time is stored as integer microseconds. Pointer edits and clip placements are
-  rounded to the project's frame grid.
+  rounded to the frame grid. Trims use the active sequence's frame rate.
 - Clips on the same track may not overlap. When adding a clip, the editor places
   it at the nearest non-overlapping start to the requested position. Ties resolve
   toward the earlier position.

@@ -3142,10 +3142,11 @@ export function createEditorStore() {
 						targetTrackId = undefined;
 					}
 					const unlink = options.unlink ?? drag.unlink;
-					const snappedTime = snapToFrame(
-						Math.max(0, Math.round(pointerTime)),
-						project.settings.fps
-					);
+					const fps =
+						drag.kind === 'trim-start' || drag.kind === 'trim-end'
+							? activeView.settings.fps
+							: project.settings.fps;
+					const snappedTime = snapToFrame(Math.max(0, Math.round(pointerTime)), fps);
 					try {
 						let previewBase = activeView;
 						if (createTrackKind) {
@@ -3641,23 +3642,12 @@ export function createEditorStore() {
 						mutateProject(
 							isRipple ? 'Ripple trim clip' : 'Trim clip',
 							(project) =>
-								applyToSequence(project, activeSeqId, (view) =>
-									isRipple
-										? rippleTrimClip(
-												view,
-												id,
-												edge,
-												snapToFrame(time, project.settings.fps),
-												unlink
-											)
-										: trimClipOperation(
-												view,
-												id,
-												edge,
-												snapToFrame(time, project.settings.fps),
-												unlink
-											)
-								),
+								applyToSequence(project, activeSeqId, (view) => {
+									const snappedTime = snapToFrame(time, view.settings.fps);
+									return isRipple
+										? rippleTrimClip(view, id, edge, snappedTime, unlink)
+										: trimClipOperation(view, id, edge, snappedTime, unlink);
+								}),
 							{ history: 'record', mergeKey: `trim:${id}:${edge}` }
 						);
 						return true;
