@@ -3,9 +3,21 @@ import ffmpeg from '@ffmpeg-installer/ffmpeg';
 import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs';
+import { isYoutubeTimeRange } from '../editor/core/youtubeTimeRange.mjs';
 
 const YOUTUBE_REGEX =
 	/^(https?:\/\/)?(www\.|m\.)?(youtube\.com\/(watch\?v=|shorts\/|embed\/|v\/|live\/)|youtu\.be\/)[a-zA-Z0-9_-]{11}/;
+
+function isExecutableFile(filename) {
+	if (!filename) return false;
+	try {
+		if (!fs.statSync(filename).isFile()) return false;
+		fs.accessSync(filename, fs.constants.X_OK);
+		return true;
+	} catch {
+		return false;
+	}
+}
 
 export function isYoutubeUrl(url) {
 	if (!url || typeof url !== 'string') return false;
@@ -55,6 +67,9 @@ export function cleanYtdlpError(rawErr) {
  * @property {boolean} [extractAudio]
  * @property {string} [audioFormat]
  * @property {string} [mergeOutputFormat]
+ * @property {string} [remuxVideo]
+ * @property {string} [downloadSections]
+ * @property {boolean} [forceKeyframesAtCuts]
  */
 
 /**
@@ -83,15 +98,25 @@ export function buildInfoOptions(ffmpegLocation, { preferFreeFormats = false } =
  * @param {string} quality
  * @param {string} output
  * @param {string} ffmpegLocation
+ * @param {import('../editor/core/youtubeTimeRange.mjs').YoutubeTimeRange} [range]
  * @returns {{ options: YtdlpDownloadOptions, ext: string, contentType: string }}
  */
-export function buildDownloadOptions(formatType, quality, output, ffmpegLocation) {
+export function buildDownloadOptions(formatType, quality, output, ffmpegLocation, range) {
 	/** @type {YtdlpDownloadOptions} */
 	const options = {
 		output,
 		ffmpegLocation,
 		noWarnings: true
 	};
+	if (range !== undefined) {
+		if (!isYoutubeTimeRange(range)) throw new RangeError('Invalid YouTube time range.');
+		// Round outward so a valid sub-millisecond range remains positive at yt-dlp's precision.
+		const start = (Math.floor(range.startUs / 1000) / 1000).toFixed(3);
+		const end = (Math.ceil(range.endUs / 1000) / 1000).toFixed(3);
+		options.downloadSections = `*${start}-${end}`;
+		options.forceKeyframesAtCuts = true;
+		if (formatType !== 'audio') options.remuxVideo = 'mp4';
+	}
 	const heightLimit = quality && quality !== 'best' ? `[height<=${quality}]` : '';
 
 	if (formatType === 'audio') {
@@ -101,7 +126,8 @@ export function buildDownloadOptions(formatType, quality, output, ffmpegLocation
 		return { options, ext: 'mp3', contentType: 'audio/mpeg' };
 	}
 	if (formatType === 'video_only') {
-		options.format = `bestvideo${heightLimit}[ext=mp4]/bestvideo${heightLimit}/best`;
+		options.format = `bestvideo${heightLimit}[ext=mp4]/bestvideo${heightLimit}`;
+		if (range === undefined) options.format += '/best';
 		return { options, ext: 'mp4', contentType: 'video/mp4' };
 	}
 	// Standard video + audio in the requested quality (or best available)
@@ -144,9 +170,10 @@ export async function handleYoutubeInfo(req, res) {
 			return;
 		}
 
+		const configuredFfmpeg = process.env.FFMPEG_PATH;
 		const info = await youtubedl(
 			targetUrl,
-			buildInfoOptions(ffmpeg.path, { preferFreeFormats: true })
+			buildInfoOptions(configuredFfmpeg || ffmpeg.path, { preferFreeFormats: true })
 		);
 
 		const availableHeights = Array.from(
@@ -164,7 +191,8 @@ export async function handleYoutubeInfo(req, res) {
 				duration: info.duration || 0,
 				thumbnail: info.thumbnail || '',
 				uploader: info.uploader || '',
-				availableQualities: availableHeights
+				availableQualities: availableHeights,
+				...(isExecutableFile(configuredFfmpeg) ? { supportsTimeRange: true } : {})
 			})
 		);
 	} catch (err) {
@@ -184,12 +212,14 @@ export async function handleYoutubeDownload(req, res) {
 		let targetUrl = parsedUrl.searchParams.get('url');
 		let formatType = parsedUrl.searchParams.get('formatType') || 'video';
 		let quality = parsedUrl.searchParams.get('quality') || 'best';
+		let range;
 
 		if (req.method === 'POST') {
 			const body = await parseBody(req);
 			if (body.url) targetUrl = body.url;
 			if (body.formatType) formatType = body.formatType;
 			if (body.quality) quality = body.quality;
+			range = body.range;
 		}
 
 		if (!targetUrl || !isYoutubeUrl(targetUrl)) {
@@ -199,6 +229,21 @@ export async function handleYoutubeDownload(req, res) {
 			return;
 		}
 
+		const configuredFfmpeg = process.env.FFMPEG_PATH;
+		if (
+			range !== undefined &&
+			(!isYoutubeTimeRange(range) || !isExecutableFile(configuredFfmpeg))
+		) {
+			const error = isYoutubeTimeRange(range)
+				? 'Time range downloads require an executable FFMPEG_PATH.'
+				: 'Provide a valid time range ending within 24 hours.';
+			res.statusCode = 400;
+			res.setHeader('Content-Type', 'application/json');
+			res.end(JSON.stringify({ error }));
+			return;
+		}
+		const ffmpegLocation = configuredFfmpeg || ffmpeg.path;
+
 		const tempId = `yt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 		tempBase = path.join(os.tmpdir(), tempId);
 		const outPattern = `${tempBase}.%(ext)s`;
@@ -206,7 +251,7 @@ export async function handleYoutubeDownload(req, res) {
 		// Fetch basic info first for safe title
 		let title = 'youtube_video';
 		try {
-			const info = await youtubedl(targetUrl, buildInfoOptions(ffmpeg.path));
+			const info = await youtubedl(targetUrl, buildInfoOptions(ffmpegLocation));
 			if (info?.title) {
 				title = info.title;
 			}
@@ -218,7 +263,7 @@ export async function handleYoutubeDownload(req, res) {
 			options: dlOptions,
 			ext,
 			contentType
-		} = buildDownloadOptions(formatType, quality, outPattern, ffmpeg.path);
+		} = buildDownloadOptions(formatType, quality, outPattern, ffmpegLocation, range);
 
 		await youtubedl(targetUrl, dlOptions);
 
