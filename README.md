@@ -121,6 +121,12 @@ brew install yt-dlp
 YOUTUBE_DL_DIR="$(dirname "$(which yt-dlp)")" npx astro dev
 ```
 
+To enable YouTube time ranges in the local downloader, install FFmpeg with `brew install ffmpeg` or `sudo apt install ffmpeg` and start Astro with the system binaries:
+
+```bash
+FFMPEG_PATH="$(which ffmpeg)" YOUTUBE_DL_DIR="$(dirname "$(which yt-dlp)")" npx astro dev
+```
+
 ---
 
 ## ⌨️ Keyboard Shortcuts

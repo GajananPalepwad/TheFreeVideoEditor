@@ -36,7 +36,7 @@ export interface ImportFilesOptions {
 	signal?: AbortSignal;
 	signalForFile?: (index: number) => AbortSignal | undefined;
 	onProgress?: (progress: ImportProgress) => void;
-	mutateProject: (label: string, recipe: (project: Project) => Project) => void;
+	mutateProject: (label: string, recipe: (project: Project) => Project, asset: Asset) => void;
 	onDerivedStatus?: (assetId: Asset['id'], status: DerivedStatus) => void;
 	scheduleDerived?: (asset: Asset) => void;
 }
@@ -136,7 +136,11 @@ export async function importFiles(
 				opfsPath,
 				offline: false
 			};
-			options.mutateProject(`Import ${asset.name}`, (project) => addAsset(project, { asset }));
+			options.mutateProject(
+				`Import ${asset.name}`,
+				(project) => addAsset(project, { asset }),
+				asset
+			);
 			imported.push(asset);
 			options.onProgress?.({
 				index,

@@ -12,6 +12,7 @@ import type {
 import { getBuiltinMotionTemplate } from '../core/templates/builtinTemplates';
 import type { MotionGraphicTemplate } from '../core/templates/templateTypes';
 import { registerProjectExport } from '../services/export/session';
+import { probeMedia } from '../services/media/probe';
 import { createEditorStore } from './store';
 
 const services = vi.hoisted(() => ({
@@ -69,6 +70,8 @@ vi.mock('../services/storage/mediaCache', () => ({
 	deleteProjectDerived: services.deleteProjectDerived
 }));
 
+vi.mock('../services/media/probe', () => ({ probeMedia: vi.fn() }));
+
 vi.mock('../services/media/derived', () => ({
 	generateDerived: vi.fn().mockResolvedValue({
 		poster: new Blob(),
@@ -109,6 +112,68 @@ describe('editor store', () => {
 		services.writeMedia.mockResolvedValue('projects/project/media/asset.mp4');
 		services.deleteDerived.mockResolvedValue(undefined);
 		services.deleteProjectDerived.mockResolvedValue(undefined);
+	});
+
+	it('imports and places media in the target sequence as one undoable edit', async () => {
+		const store = createEditorStore();
+		await store.getState().createProject({ name: 'Range placement' });
+		const sequenceId = store.getState().createSequence('Clip sequence')!;
+		store.getState().openSequence(sequenceId);
+		const projectId = store.getState().project!.id;
+		vi.mocked(probeMedia).mockResolvedValueOnce({
+			kind: 'video',
+			duration: 3_010_000,
+			hasAudio: true,
+			audioChecked: true
+		});
+		const result = await store
+			.getState()
+			.importMedia([new File(['fixture'], 'Range.mp4', { type: 'video/mp4' })], {
+				projectId,
+				sequenceId,
+				time: 1_000_000
+			});
+		expect(result?.failed).toEqual([]);
+		const asset = result!.imported[0]!;
+		const project = store.getState().project!;
+		const tracks = project.sequences![sequenceId]!.tracks;
+		const video = tracks.find((track) => track.kind === 'video')?.clips[0];
+		const audio = tracks.find((track) => track.kind === 'audio')?.clips[0];
+		expect(project.tracks.flatMap((track) => track.clips)).toEqual([]);
+		expect(project.assets[asset.id]?.duration).toBe(3_010_000);
+		expect(video).toMatchObject({
+			assetId: asset.id,
+			start: 1_000_000,
+			duration: 3_010_000,
+			sourceIn: 0,
+			sourceOut: 3_010_000
+		});
+		expect(audio).toMatchObject({ assetId: asset.id, linkId: video?.linkId, duration: 3_010_000 });
+		expect(store.getState().undo()).toBe(true);
+		expect(store.getState().project?.assets[asset.id]).toBeUndefined();
+		expect(
+			store.getState().project?.sequences?.[sequenceId]?.tracks.flatMap((track) => track.clips)
+		).toEqual([]);
+		expect(store.getState().redo()).toBe(true);
+		expect(store.getState().project?.assets[asset.id]?.duration).toBe(3_010_000);
+	});
+
+	it('does not import or place a completed range in a different project', async () => {
+		const store = createEditorStore();
+		await store.getState().createProject({ name: 'Original target' });
+		const { project, activeSequenceId } = store.getState();
+		await store.getState().createProject({ name: 'Other project' });
+		const result = await store
+			.getState()
+			.importMedia([new File(['fixture'], 'Range.mp4', { type: 'video/mp4' })], {
+				projectId: project!.id,
+				sequenceId: activeSequenceId,
+				time: 0
+			});
+		expect(result?.imported).toEqual([]);
+		expect(result?.failed[0]?.reason).toMatch(/project changed/i);
+		expect(services.writeMedia).not.toHaveBeenCalled();
+		expect(store.getState().project?.assets).toEqual({});
 	});
 
 	it('provides one default editor state for each editor instance', () => {

@@ -17,6 +17,9 @@ project mutation path.
   not committed.
 - Drag previews are coalesced to animation frames. A successful pointer release
   commits one project mutation; cancellation leaves the project unchanged.
+- In the local YouTube downloader, **Download & Import** with a time range adds
+  the media and places the clip near the playhead in one undo step. Clip length
+  comes from the downloaded file. Full-video imports go to the media library.
 
 ## Tracks and linked clips
 
@@ -53,6 +56,7 @@ an edit that would remove or modify its clips, including linked partners.
 ## Caption Tracks (Gate P)
 
 Caption tracks (`Track.kind === 'caption'`) provide dedicated subtitle sequencing:
+
 - **Track Behavior**: Contains `captions?: CaptionSegment[]` with microsecond start and end points (`start`, `end`).
 - **Non-Overlapping Invariant**: Like clips on media tracks, caption cues within a single caption track can never overlap. Any split or insert automatically trims or partitions adjacent cues cleanly.
 - **Editing & Manipulation**: Cues support inline text editing, drag-to-move, and handle drag-to-trim adhering to timeline snapping rules.
