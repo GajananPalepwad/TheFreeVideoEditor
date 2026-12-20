@@ -632,7 +632,11 @@ export interface EditorState {
 	deleteProject: (id: ProjectId) => Promise<boolean>;
 	refreshProjects: () => Promise<void>;
 	replaceProject: (project: Project) => Promise<boolean>;
-	importMedia: (files: File[]) => Promise<ImportBatchResult | null>;
+	/** Imports probed media, optionally placing it in a captured timeline in the same edit. */
+	importMedia: (
+		files: File[],
+		placement?: { projectId: ProjectId; sequenceId: SequenceId; time: Time }
+	) => Promise<ImportBatchResult | null>;
 	cancelImport: (jobId: string) => void;
 	deleteAsset: (assetId: AssetId, options?: { force?: boolean }) => Promise<DeleteAssetResult>;
 	renameAsset: (assetId: AssetId, name: string) => boolean;
@@ -2218,8 +2222,17 @@ export function createEditorStore() {
 						return false;
 					}
 				},
-				async importMedia(files) {
+				async importMedia(files, placement) {
 					const project = get().project;
+					if (placement && project?.id !== placement.projectId) {
+						return {
+							imported: [],
+							failed: files.map(({ name }) => ({
+								name,
+								reason: 'The active project changed before the download was imported.'
+							}))
+						};
+					}
 					if (!project) {
 						set((state) => {
 							state.projectMessage = 'Create or open a project before importing media.';
@@ -2251,11 +2264,32 @@ export function createEditorStore() {
 							projectId: project.id,
 							fps: project.settings.fps,
 							signalForFile: (index) => controllers[index]?.signal,
-							mutateProject(label, recipe) {
+							mutateProject(label, recipe, asset) {
 								if (get().project?.id !== project.id) {
 									throw new Error('The active project changed before media import completed.');
 								}
-								mutateProject(label, recipe, { history: 'record' });
+								mutateProject(
+									label,
+									(current) => {
+										const imported = recipe(current);
+										if (!placement) return imported;
+										return applyToSequence(imported, placement.sequenceId, (view) => {
+											const kind = asset.kind === 'audio' ? 'audio' : 'video';
+											const isCompatible = (track: Track) => track.kind === kind && !track.locked;
+											const existing = view.tracks.find(isCompatible);
+											const ready = existing ? view : addTrackOperation(view, kind);
+											const track = existing ?? ready.tracks.find(isCompatible);
+											if (!track)
+												throw new RangeError('No compatible track is available for the clip.');
+											return addClipFromAssetOperation(ready, {
+												assetId: asset.id,
+												trackId: track.id,
+												start: snapToFrame(placement.time, view.settings.fps)
+											});
+										});
+									},
+									{ history: 'record' }
+								);
 							},
 							onProgress(progress: ImportProgress) {
 								const job = jobs[progress.index];

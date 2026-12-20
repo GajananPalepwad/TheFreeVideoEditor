@@ -1,9 +1,23 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
 import { statSync } from 'node:fs';
 import { resolve } from 'node:path';
+import type { EditorStore } from '../../src/editor/state/store';
 
 const videoUrl = 'https://www.youtube.com/watch?v=jNQXAC9IVRw';
 const fixture = resolve('tests/fixtures/sample.mp4');
+// ffprobe reports the last AAC packet at tick 132032 with length 1024 on a 1/44100 time base.
+const fixtureDurationUs = Math.round(((132_032 + 1_024) * 1_000_000) / 44_100);
+
+function serveFixture(route: Route) {
+	return route.fulfill({
+		path: fixture,
+		contentType: 'video/mp4',
+		headers: {
+			'content-disposition': 'attachment; filename="Range fixture.mp4"',
+			'content-length': String(statSync(fixture).size)
+		}
+	});
+}
 
 async function openYoutubeImport(page: Page, supportsTimeRange: boolean) {
 	await page.route(
@@ -70,14 +84,7 @@ test.describe('YouTube time range import', () => {
 		const { promise: progressVisible, resolve: releaseDownload } = Promise.withResolvers<void>();
 		await page.route('**/api/download-youtube', async (route) => {
 			await progressVisible;
-			await route.fulfill({
-				path: fixture,
-				contentType: 'video/mp4',
-				headers: {
-					'content-disposition': 'attachment; filename="Range fixture.mp4"',
-					'content-length': String(statSync(fixture).size)
-				}
-			});
+			await serveFixture(route);
 		});
 
 		await dialog.getByRole('textbox', { name: 'Start time' }).fill('0:30');
@@ -101,6 +108,51 @@ test.describe('YouTube time range import', () => {
 		await expect(
 			page.getByRole('listbox', { name: 'Project media' }).getByRole('option')
 		).toContainText('Range fixture.mp4');
+
+		await expect(dialog).toBeHidden();
+		const clips = await page.evaluate(() => {
+			const { project } = (
+				window as unknown as { __TFVE_STORE__: EditorStore }
+			).__TFVE_STORE__.getState();
+			return project?.tracks.flatMap((track) =>
+				track.clips.map(({ duration, sourceIn, sourceOut }) => ({ duration, sourceIn, sourceOut }))
+			);
+		});
+		expect(clips).toEqual([
+			{ duration: fixtureDurationUs, sourceIn: 0, sourceOut: fixtureDurationUs },
+			{ duration: fixtureDurationUs, sourceIn: 0, sourceOut: fixtureDurationUs }
+		]);
+		const undo = await page.evaluate(() => {
+			const store = (window as unknown as { __TFVE_STORE__: EditorStore }).__TFVE_STORE__;
+			const undone = store.getState().undo();
+			const { project } = store.getState();
+			return {
+				undone,
+				assetCount: Object.keys(project!.assets).length,
+				clipCount: project!.tracks.flatMap((track) => track.clips).length
+			};
+		});
+		expect(undo).toEqual({ undone: true, assetCount: 0, clipCount: 0 });
+	});
+
+	test('saves a range to disk without adding media or clips in save-only mode', async ({
+		page
+	}) => {
+		const dialog = await openYoutubeImport(page, true);
+		await page.route('**/api/download-youtube', serveFixture);
+		await dialog.getByRole('textbox', { name: 'End time' }).fill('0:45');
+		const request = page.waitForRequest('**/api/download-youtube');
+		const download = page.waitForEvent('download');
+		await dialog.getByRole('button', { name: 'Save to Computer Only' }).click();
+		expect((await request).postDataJSON()).toMatchObject({
+			range: { startUs: 0, endUs: 45_000_000 }
+		});
+		expect((await download).suggestedFilename()).toBe('Range fixture.mp4');
+		await expect(dialog).toBeHidden();
+		await expect(
+			page.getByRole('listbox', { name: 'Project media' }).getByRole('option')
+		).toHaveCount(0);
+		await expect(page.locator('.timeline-clip')).toHaveCount(0);
 	});
 
 	test('hides time range inputs and sends a full download when capability is absent', async ({

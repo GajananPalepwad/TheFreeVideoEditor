@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type SyntheticEvent } from 'react';
 import { ACCEPTED_MEDIA_INPUT } from '../../core';
 import { resolveYoutubeTimeRange } from '../../core/youtubeTimeRange.mjs';
-import { useEditorStore } from '../../state/EditorProvider';
+import { useEditorStore, useEditorStoreApi } from '../../state/EditorProvider';
 import { openFiles } from '../../services/storage/fileAccess';
 import './import-dialog.css';
 
@@ -94,6 +94,7 @@ async function readResponseWithProgress(
 }
 
 export default function ImportDialog() {
+	const store = useEditorStoreApi();
 	const isOpen = useEditorStore((state) => state.isImportDialogOpen);
 	const close = useEditorStore((state) => state.closeImportDialog);
 	const importMedia = useEditorStore((state) => state.importMedia);
@@ -290,6 +291,15 @@ export default function ImportDialog() {
 			return;
 		}
 		if (rangeError) return;
+		const target = store.getState();
+		const placement =
+			range && !onlySaveComputer && target.project
+				? {
+						projectId: target.project.id,
+						sequenceId: target.activeSequenceId,
+						time: target.timeline.playhead
+					}
+				: undefined;
 
 		setErrorMessage('');
 		setSuccessMessage('');
@@ -382,7 +392,12 @@ export default function ImportDialog() {
 
 			// Also import into project unless onlySaveComputer was requested
 			if (!onlySaveComputer) {
-				await importMedia([file]);
+				const result = await importMedia([file], placement);
+				if (placement && !result?.imported.length) {
+					setIsDownloading(false);
+					setErrorMessage(result?.failed[0]?.reason ?? 'Could not import the downloaded clip.');
+					return;
+				}
 			}
 
 			const successText = onlySaveComputer
