@@ -1700,7 +1700,7 @@
 	position: absolute;
 	z-index: 2;
 	top: 0;
-	width: 24px;
+	width: min(24px, 50%);
 	height: 100%;
 	border: 0;
 	background: transparent;
@@ -1713,7 +1713,7 @@
 	position: absolute;
 	top: 0;
 	bottom: 0;
-	width: 6px;
+	width: min(6px, 100%);
 	background: transparent;
 	transition: background 0.12s ease;
 	content: '';

@@ -8,7 +8,7 @@ project mutation path.
 ## Placement and overlap
 
 - Time is stored as integer microseconds. Pointer edits and clip placements are
-  rounded to the project's frame grid.
+  rounded to the frame grid. Trims use the active sequence's frame rate.
 - Clips on the same track may not overlap. When adding a clip, the editor places
   it at the nearest non-overlapping start to the requested position. Ties resolve
   toward the earlier position.
@@ -17,6 +17,7 @@ project mutation path.
   not committed.
 - Drag previews are coalesced to animation frames. A successful pointer release
   commits one project mutation; cancellation leaves the project unchanged.
+  A snapped trim uses the snap point directly, subject to the usual trim limits.
 - In the local YouTube downloader, **Download & Import** with a time range adds
   the media and places the clip near the playhead in one undo step. Clip length
   comes from the downloaded file. Full-video imports go to the media library.
@@ -36,7 +37,9 @@ an edit that would remove or modify its clips, including linked partners.
 ## Controls
 
 - Drag a media item onto a compatible track to add it.
-- Drag a clip to move it, or drag either clip edge to trim it.
+- Drag a clip to move it, or drag either clip edge to trim it. On narrow clips,
+  each trim handle occupies at most half the displayed width. Clips shorter
+  than 12 pixels at the current zoom still have a 12-pixel minimum display width.
 - Drag across the lanes to select clips; Shift-click and Command/Ctrl-click
   extend or toggle the selection.
 - Drag a track header to reorder it. Alt+Up/Down also reorders the focused track.
