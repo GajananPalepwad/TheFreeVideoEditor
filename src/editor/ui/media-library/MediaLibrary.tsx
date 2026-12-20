@@ -68,28 +68,37 @@ function timecode(asset: Asset, fps: number): string {
 }
 
 function AssetPreview({ asset, projectId }: { asset: Asset; projectId: ProjectId }) {
+	const derivedStatus = useEditorStore((state) => state.media.derivedStatus[asset.id]);
 	const [derived, setDerived] = useState<DerivedData | null>(null);
 	const [posterUrl, setPosterUrl] = useState('');
+	const posterUrlRef = useRef('');
 	useEffect(() => {
 		let active = true;
-		let objectUrl = '';
 		void getDerived(projectId, asset.id)
 			.then((value) => {
 				if (!active) return;
 				setDerived(value);
-				if (value?.poster.size) {
-					objectUrl = URL.createObjectURL(value.poster);
-					setPosterUrl(objectUrl);
-				}
+				const nextUrl = value?.poster.size ? URL.createObjectURL(value.poster) : '';
+				const previousUrl = posterUrlRef.current;
+				posterUrlRef.current = nextUrl;
+				setPosterUrl(nextUrl);
+				if (previousUrl) setTimeout(() => URL.revokeObjectURL(previousUrl), 1000);
 			})
 			.catch((error: unknown) => {
 				console.error(`Could not read media preview for ${asset.name}.`, error);
 			});
 		return () => {
 			active = false;
-			if (objectUrl) URL.revokeObjectURL(objectUrl);
 		};
-	}, [asset.id, asset.name, asset.offline, asset.opfsPath, projectId]);
+	}, [asset.id, asset.name, asset.offline, asset.opfsPath, derivedStatus, projectId]);
+	useEffect(() => {
+		return () => {
+			if (posterUrlRef.current) {
+				URL.revokeObjectURL(posterUrlRef.current);
+				posterUrlRef.current = '';
+			}
+		};
+	}, []);
 	if (asset.kind === 'audio' && derived?.peaks) {
 		const peaks = Array.from(derived.peaks.max.slice(0, 48));
 		return (
