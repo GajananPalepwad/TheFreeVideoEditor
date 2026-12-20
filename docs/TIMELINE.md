@@ -36,7 +36,9 @@ an edit that would remove or modify its clips, including linked partners.
 ## Controls
 
 - Drag a media item onto a compatible track to add it.
-- Drag a clip to move it, or drag either clip edge to trim it.
+- Drag a clip to move it, or drag either clip edge to trim it. On narrow clips,
+  each trim handle occupies at most half the displayed width. Clips shorter
+  than 12 pixels at the current zoom still have a 12-pixel minimum display width.
 - Drag across the lanes to select clips; Shift-click and Command/Ctrl-click
   extend or toggle the selection.
 - Drag a track header to reorder it. Alt+Up/Down also reorders the focused track.
